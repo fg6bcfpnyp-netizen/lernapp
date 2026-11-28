@@ -162,6 +162,16 @@ table.etafel td.komma{border-right:4px solid var(--rot)}
 .mzeile.aus{opacity:.55}
 .mreihe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;min-height:52px;padding:8px;border:3px dashed var(--line);border-radius:16px;background:#FAF9FF;margin-top:6px}
 select.msel{font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);max-width:48%}
+/* Englisch Unit 1 */
+.mein input.tip.lang{flex:1 1 100%;max-width:none;font-size:21px;text-align:left}
+.lesetext{background:#F2FAFE;border:2px solid #A8D8F0;border-radius:16px;padding:10px 14px;margin-top:10px;text-align:left;font-size:17px;font-weight:500;line-height:1.5;max-height:340px;overflow-y:auto}
+.lesetext p{margin:6px 0}
+.hoerbox{background:#F3FBF7;border:2px solid #A8E0C8;border-radius:16px;padding:10px 14px;margin-top:10px;text-align:left;font-size:17px}
+.hoerbox audio{width:100%;margin:8px 0 4px}
+.gsvg{text-align:center;margin-top:8px}
+textarea.gtext{width:100%;box-sizing:border-box;font:inherit;font-size:18px;line-height:1.5;padding:12px;border-radius:16px;border:3px solid var(--line);outline:none;resize:vertical;background:#fff;color:var(--ink)}
+textarea.gtext:focus{border-color:var(--lila2)}
+.card.unit1{background:linear-gradient(135deg,#EEF4FF,#F7F0FF);border:3px solid #A29BFE}
 </style>
 </head>
 <body>
@@ -170,6 +180,7 @@ select.msel{font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;borde
 
 <script src="vokabeln.js"></script>
 <script src="mathe.js"></script>
+<script src="englisch-plus.js"></script>
 <script>
 "use strict";
 /* ================== Daten ================== */
@@ -184,7 +195,7 @@ const KF = (window.KURZFORMEN || []).map(f => Object.assign({ id: "kf:" + f.k, k
 function heute(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function plusTage(n) { const d = new Date(); d.setDate(d.getDate() + n); return heute(d); }
 
-const START = { kiste: {}, sterne: 0, tage: [], badges: {}, stat: { richtig: 0, getippt: 0, gesprochen: 0, runden: 0, paarePerfekt: 0, comeback: 0, gesagt: 0, fragen: 0, tests: 0, testPerfekt: 0 }, tests: [], mathe: { f: {}, rundenDauer: [], richtig: 0, runden: 0, proben: [] }, fach: "englisch",
+const START = { kiste: {}, sterne: 0, tage: [], badges: {}, stat: { richtig: 0, getippt: 0, gesprochen: 0, runden: 0, paarePerfekt: 0, comeback: 0, gesagt: 0, fragen: 0, tests: 0, testPerfekt: 0 }, tests: [], mathe: { f: {}, rundenDauer: [], richtig: 0, runden: 0, proben: [] }, gram: { f: {}, rundenDauer: [], richtig: 0, runden: 0, proben: [], texte: [] }, fach: "englisch",
   heute: { datum: "", antworten: 0 }, ein: { seiten: SEITEN.slice(), ton: true, tempo: 0.85, mikro: true, euleSpricht: true, kfRunde: true, stimme: "", stimmeDE: "", testKF: true, autoMikro: true, minuten: 10, mAus: [] } };
 let S = laden();
 function laden() {
@@ -490,9 +501,14 @@ const BADGES = [
   { id: "mathe1", ico: "🔢", name: "Erste Mathe-Runde", test: () => ((S.mathe || {}).runden || 0) >= 1 },
   { id: "mathe50", ico: "🧮", name: "50 Mathe-Aufgaben richtig", test: () => ((S.mathe || {}).richtig || 0) >= 50 },
   { id: "probe1", ico: "📝", name: "Erste Probe-Arbeit", test: () => ((S.mathe || {}).proben || []).length >= 1 },
-  { id: "treppe", ico: "🪜", name: "Umrechnen sicher", test: () => !!window.MATHE && mSmiley("umrechnen").ico === "😊" },
-  { id: "klaps", ico: "🧱", name: "KLAPS sicher", test: () => !!window.MATHE && mSmiley("klaps").ico === "😊" },
-  { id: "alleSmileys", ico: "🏅", name: "Alle 10 „Ich kann …“ mit 😊", test: () => !!window.MATHE && MF.every(d => mSmiley(d.id).ico === "😊") }
+  { id: "treppe", ico: "🪜", name: "Umrechnen sicher", test: () => !!window.MATHE && mitModul("mathe", () => mSmiley("umrechnen").ico === "😊") },
+  { id: "klaps", ico: "🧱", name: "KLAPS sicher", test: () => !!window.MATHE && mitModul("mathe", () => mSmiley("klaps").ico === "😊") },
+  { id: "alleSmileys", ico: "🏅", name: "Alle 10 „Ich kann …“ mit 😊", test: () => !!window.MATHE && mitModul("mathe", () => MF.every(d => mSmiley(d.id).ico === "😊")) },
+  // Englisch Unit 1 (Grammatik, Lesen, Hören, Schreiben – seit 28. November 2026)
+  { id: "gram1", ico: "📘", name: "Erste Grammatik-Runde", test: () => ((S.gram || {}).runden || 0) >= 1 },
+  { id: "gramProbe", ico: "🎓", name: "Erste Probe-Klassenarbeit", test: () => ((S.gram || {}).proben || []).length >= 1 },
+  { id: "gramText", ico: "✍️", name: "Text über meine Familie", test: () => ((S.gram || {}).texte || []).length >= 1 },
+  { id: "gramSmileys", ico: "🇬🇧", name: "Alle Unit-1-Themen mit 😊", test: () => !!window.GRAMMATIK && mitModul("gram", () => MF.every(d => mSmiley(d.id).ico === "😊")) }
 ];
 function badgesPruefen() {
   const neu = [];
@@ -654,6 +670,7 @@ function erstLernenDannFragen(schritte) {
 /* ================== Startseite ================== */
 function start() {
   if (S.heute.datum !== heute()) S.heute = { datum: heute(), antworten: 0 };
+  modul("mathe");
   if (S.fach === "mathe" && MA) return matheStart();
   const lv = level(), sr = serie(), a = aktiv();
   const ziel = 20, pz = Math.min(1, S.heute.antworten / ziel);
@@ -688,6 +705,9 @@ function start() {
       (plan => h("button", { class: "btn gruen", onclick: () => runde(plan, "Tagesrunde") }, "▶ Tagesrunde starten · ca. " + Math.max(1, Math.round(dauerSekunden(plan) / 60)) + " Min"))(tagesrunde()),
       h("button", { class: "btn", style: "margin-top:12px", onclick: testStart }, "📝 Vokabeltest üben (Deutsch → Englisch)"),
       h("button", { class: "btn weiss", style: "margin-top:12px", onclick: eule }, "🦉🎤 Frag die Eule")),
+    MODULE.gram ? h("div", { class: "card unit1" }, h("div", { style: "font-weight:900;font-size:19px" }, "📘 Unit 1 komplett – für die " + MODULE.gram.ARBEIT),
+      h("div", { class: "muted", style: "margin:4px 0 10px" }, "Grammatik, Gegenteile, Lesen, Hören und Schreiben – mit Smileys wie auf Deinem Bogen (SEB) und einer Probe-Klassenarbeit."),
+      h("button", { class: "btn", onclick: gStart }, "📘 Grammatik & mehr üben ➜")) : null,
     h("h2", {}, "Üben, wie Du magst"),
     h("div", { class: "grid", style: "margin-bottom:14px" },
       tile("🎯", "Gezielt üben", (n => n ? n + " Wackel-Wörter" : "nichts wackelt 🎉")(gezieltListe(8).length), gezieltStart),
@@ -729,7 +749,7 @@ function runde(schritte, titel, extra) {
 function kopf(R) {
   const p = R.i / R.schritte.length, s = R.schritte[R.i] || {};
   return h("div", { class: "qhead" },
-    h("button", { class: "x", onclick: () => { if (window.speechSynthesis) speechSynthesis.cancel(); start(); }, "aria-label": "Beenden" }, "✕"),
+    h("button", { class: "x", onclick: () => { if (window.speechSynthesis) speechSynthesis.cancel(); document.querySelectorAll("audio").forEach(a => a.pause()); R.fach === "gram" ? gStart() : start(); }, "aria-label": "Beenden" }, "✕"),
     h("div", { class: "bar" }, h("i", { style: "width:" + Math.round(p * 100) + "%" })),
     (R.serie || 0) >= 2 ? h("span", { class: "pill", title: "richtig in Folge" }, "🔥 " + R.serie) : null,
     h("span", { class: "pill" }, (R.stationIco ? R.stationIco + " " : "") + "⭐ " + R.sterne),
@@ -744,6 +764,7 @@ function schritt(R) {
   if ((s.art === "sagen" || s.art === "kf-sagen") && !mikroAn()) s.art = s.art === "sagen" ? "sprechen" : "kf-kurz";
   if (s.art === "station") R.stationIco = s.ico;
   s.t0 = performance.now(); // für die Antwortzeit
+  if (s.art === "m-aufgabe") modul(R.fach === "gram" ? "gram" : "mathe");
   ({ neu: neuesWort, wahl: auswahl, tippen, sprechen, sagen, "kf-neu": kfNeu, "kf-wahl": kfWahl, "kf-satzwahl": kfSatzwahl,
      "kf-lang": kfTippen, "kf-kurz": kfTippen, "kf-satz": kfTippen, "kf-sagen": kfSagen, streng: strengTippen,
      schreibwahl, "kf-umbau": kfUmbau, station, paare: paareSchritt, "satz-luecke": satzLuecke, "satz-puzzle": satzPuzzle, "m-aufgabe": mAufgabe })[s.art](R, s);
@@ -1048,6 +1069,8 @@ function dauerSekunden(schritte) { return rohSekunden(schritte) * korrektur(); }
 // Tagesrunde als kleines Abenteuer mit Stationen: Paare → neue Wörter → Schreib-Profi → Kurzformen → Sprechen.
 // Sie plant sich auf die gewünschte Dauer (Standard 10 Minuten). Gekürzt werden nur Paare, Sprechen und Kurzformen –
 // die neuen Wörter und das Schreiben nie. Passt es trotzdem nicht, darf die Runde bis zum 1,4-Fachen dauern (10 → 14 Minuten).
+// Bis zur Englischarbeit am 2. Dezember 2026 kommen 15 neue Wörter je Tagesrunde, danach wieder 10 (Wunsch vom 28. November 2026)
+function neueJeRunde() { return heute() <= "2026-12-02" ? 15 : 10; }
 function tagesrunde() {
   const ziel = (S.ein.minuten || 10) * 60, grenze = ziel * 1.4;
   const satzArt = Math.random() < 0.5 ? "luecke" : "puzzle"; // einmal je Runde festlegen, damit beide Arten gleich oft drankommen
@@ -1081,7 +1104,7 @@ function tagesrunde() {
 }
 function tagesrundeBauen(p) {
   const wahl = rundeWaehlen(), bekannt = wahl.filter(w => K(w).b > 0);
-  const neu = aktiv().filter(w => K(w).b === 0).slice(0, 10); // in Buchreihenfolge
+  const neu = aktiv().filter(w => K(w).b === 0).slice(0, neueJeRunde()); // in Buchreihenfolge
   const gelernt = aktiv().filter(w => K(w).b > 0), nachBox = (a, b) => K(a).b - K(b).b;
   const faelligeW = mische(gelernt.filter(faellig)).sort(nachBox);
   const stationen = [];
@@ -1152,20 +1175,23 @@ function sprechen(R, s) {
 // Höchstens ein Belohnungsspiel je Tagesrunde: Gezielt üben danach bringt die Truhe, aber kein zweites Spiel (Wunsch vom 7. November 2026)
 let spielSeitTagesrunde = false;
 function ende(R) {
-  const bonus = 5; S.sterne += bonus; R.sterne += bonus; S.stat.runden++; if (R.fach === "mathe") mS().runden = (mS().runden || 0) + 1; speichern(); badgesPruefen();
+  if (R.fach === "mathe" || R.fach === "gram") modul(R.fach);
+  const bonus = 5; S.sterne += bonus; R.sterne += bonus; S.stat.runden++; if (R.fach === "mathe" || R.fach === "gram") mS().runden = (mS().runden || 0) + 1; speichern(); badgesPruefen();
   konfetti(); ton("fertig"); standSenden();
-  const mathe = R.fach === "mathe", tagesrundeArt = R.titel === "Tagesrunde" || R.titel === "Mathe-Runde"; // je Fach ein Spiel je Tagesrunde
-  const mitTruhe = tagesrundeArt || R.titel === "Gezielt üben" || R.titel === "Mathe: Gezielt üben";
-  const mitSpiel = mitTruhe && (tagesrundeArt || !spielSeitTagesrunde);
-  if (mitSpiel) spielSeitTagesrunde = true;
+  const mathe = R.fach === "mathe" || R.fach === "gram", gram = R.fach === "gram", tagesrundeArt = R.titel === "Tagesrunde" || R.titel === "Mathe-Runde"; // je Fach ein Spiel je Tagesrunde
+  const mitTruhe = tagesrundeArt || R.titel === "Gezielt üben" || R.titel === "Mathe: Gezielt üben" || R.titel === "Grammatik-Runde" || R.titel === "Grammatik: Gezielt üben";
+  // Unit 1 zählt wie Englisch: ein Spiel nur, wenn es heute noch keins für Englisch gab (Wunsch vom 28. November 2026)
+  const mitSpiel = mitTruhe && (gram ? S.spielEnglischAm !== heute() : (tagesrundeArt || !spielSeitTagesrunde));
+  if (mitSpiel) { spielSeitTagesrunde = true; if (R.fach !== "mathe") { S.spielEnglischAm = heute(); speichern(); } }
   if (R.titel === "Tagesrunde" && R.schritte.planRoh) { // echte Dauer für die Schätzung merken
     S.rundenDauer = (S.rundenDauer || []).concat([{ ist: Math.round((Date.now() - R.t0) / 1000), plan: Math.round(R.schritte.planRoh), d: heute() }]).slice(-10); speichern();
   }
-  if (R.titel === "Mathe-Runde" && R.schritte.planRoh) { const M = mS(); M.rundenDauer = (M.rundenDauer || []).concat([{ ist: Math.round((Date.now() - R.t0) / 1000), plan: Math.round(R.schritte.planRoh), d: heute() }]).slice(-10); speichern(); }
+  if ((R.titel === "Mathe-Runde" || R.titel === "Grammatik-Runde") && R.schritte.planRoh) { const M = mS(); M.rundenDauer = (M.rundenDauer || []).concat([{ ist: Math.round((Date.now() - R.t0) / 1000), plan: Math.round(R.schritte.planRoh), d: heute() }]).slice(-10); speichern(); }
   const neueSticker = BADGES.filter(b => S.badges[b.id] === true && !(R.stickerVorher || new Set()).has(b.id));
-  const wackel = mathe || R.titel === "Gezielt üben" ? [] : gezieltListe(6), mWackel = mathe && R.titel !== "Mathe: Gezielt üben" ? mGezieltListe().slice(0, 4) : [];
+  const wackel = mathe || R.titel === "Gezielt üben" ? [] : gezieltListe(6), mWackel = mathe && R.titel !== TX("gezielt") ? mGezieltListe().slice(0, 4) : [];
   const nochmalFn = { Kurzformen: () => runde(kfRunde(), "Kurzformen"), Antippen: () => runde(antippenRunde(), "Antippen"), "Gezielt üben": gezieltStart,
-    "Mathe-Runde": () => runde(matheRunde(), "Mathe-Runde", { fach: "mathe" }), "Mathe: Gezielt üben": mGezieltStart }[R.titel]
+    "Mathe-Runde": () => runde(matheRunde(), "Mathe-Runde", { fach: "mathe" }), "Mathe: Gezielt üben": mGezieltStart,
+    "Grammatik-Runde": () => runde(matheRunde(), "Grammatik-Runde", { fach: "gram" }), "Grammatik: Gezielt üben": mGezieltStart }[R.titel]
     || (R.skill ? () => mThema(R.skill) : () => runde(tagesrunde(), "Tagesrunde"));
   // Bewertung nach „beim ersten Versuch richtig“ (Wiederholungen nach Fehlern zählen hier nicht mit)
   const eg = R.ersteGesamt || 0, er = R.ersteRichtig || 0, q = eg ? er / eg : 1, prozent = Math.round(q * 100);
@@ -1196,7 +1222,7 @@ function ende(R) {
       h("button", { class: "btn", onclick: gezieltStart }, "🎯 Gezielt üben ➜")) : null,
     feedbackZeile({ bereich: R.titel, richtig: R.richtig, gesamt: R.gesamt, ersteRichtig: er, ersteGesamt: eg }),
     h("div", { class: "row" },
-      h("button", { class: "btn weiss", style: "flex:1", onclick: start }, "🏠 Start"),
+      h("button", { class: "btn weiss", style: "flex:1", onclick: gram ? gStart : start }, "🏠 Start"),
       h("button", { class: "btn gruen", style: "flex:1", onclick: nochmalFn }, "Noch eine Runde ➜")));
 }
 
@@ -1978,7 +2004,7 @@ function gemeinsameKarten() {
   ];
 }
 function einstellungen() {
-  if (S.fach === "mathe" && MA) return mEinstellungen();
+  if ((S.fach === "mathe" || MODUL === "gram") && MA) return mEinstellungen();
   const chips = SEITEN.map(s => h("button", { class: "chip" + (S.ein.seiten.includes(s) ? " on" : ""), onclick: e => {
     const i = S.ein.seiten.indexOf(s); if (i >= 0) S.ein.seiten.splice(i, 1); else S.ein.seiten.push(s);
     S.ein.seiten.sort(); if (!S.ein.seiten.length) S.ein.seiten = [s]; speichern(); einstellungen(); } }, "Seite " + s));
@@ -2370,9 +2396,15 @@ function eule() {
    Aufsteigen nach 3 richtigen Antworten in Folge ohne Hilfe; nach 2 Fehlern in Folge eine Stufe zurück (leichtere Aufgaben).
    Nach einem Fehler gibt es „Schritt für Schritt“ (kleine Lernschritte, z. B. km → m → dm → cm) und später eine ähnliche Aufgabe. */
 function setze(el, ...kids) { el.replaceChildren(...kids.flat().filter(x => x !== null && x !== undefined && x !== false)); } // leere Teile nicht als „null“ anzeigen
-const MA = window.MATHE || null;
-const MF = MA ? MA.FERTIGKEITEN : [];
-function mS() { if (!S.mathe || typeof S.mathe !== "object") S.mathe = { f: {}, rundenDauer: [], richtig: 0, runden: 0, proben: [] }; if (!S.mathe.f) S.mathe.f = {}; return S.mathe; }
+// Zwei Fächer mit gleichem Aufbau (Themen, Stufen, Smileys, Probe-Arbeit): Mathe (mathe.js) und Englisch Unit 1 (englisch-plus.js).
+// MODUL sagt, welches gerade aktiv ist; alle m…-Funktionen arbeiten mit dem aktiven Modul (Stand in S.mathe bzw. S.gram).
+const MODULE = { mathe: window.MATHE || null, gram: window.GRAMMATIK || null };
+let MODUL = "mathe", MA = MODULE.mathe, MF = MA ? MA.FERTIGKEITEN : [];
+function modul(name) { if (!MODULE[name]) return false; MODUL = name; MA = MODULE[name]; MF = MA.FERTIGKEITEN; return true; }
+function mitModul(name, fn) { const alt = MODUL; if (!modul(name)) return false; try { return fn(); } finally { modul(alt); } }
+function mFach() { return MODUL === "gram" ? "gram" : "mathe"; }
+function mZurueck() { return MODUL === "gram" ? gStart() : start(); }
+function mS() { const k = mFach(); if (!S[k] || typeof S[k] !== "object") S[k] = { f: {}, rundenDauer: [], richtig: 0, runden: 0, proben: [] }; if (!S[k].f) S[k].f = {}; return S[k]; }
 function mDef(id) { return MF.find(d => d.id === id); }
 function mAktiv(id) { return !(S.ein.mAus || []).includes(id); } // in ⚙️ abgewählte Themen kommen in Runde und Gezielt üben nicht dran
 function mF(id) { const f = mS().f; return f[id] || (f[id] = { stufe: 1, serie: 0, fehler: 0, verlauf: [], gesehen: {}, zuletzt: "" }); }
@@ -2382,6 +2414,16 @@ const COACH_M = ["Hallo! Bereit für ein bisschen Mathe? 🔢", "Fehler sind sup
   "1 km = 1000 m, 1 m = 10 dm – die Treppe hilft Dir beim Umrechnen. 🪜"];
 const LOB_M = ["Richtig! Dein Üben zahlt sich aus.", "Super gerechnet!", "Genau so!", "Stark, Du bleibst dran!", "Klasse – Schritt für Schritt wirst Du sicherer.", "Prima, das sitzt!"];
 const MUT_M = ["💛 Nicht schlimm – Fehler gehören zum Lernen dazu. Schau Dir den Rechenweg an.", "🌱 Gut, dass Du es probiert hast! Jetzt siehst Du, wie es geht.", "💪 Das war schon ein Anfang. Schau Dir den Rechenweg genau an."];
+// Texte für Mathe; englisch-plus.js bringt in TEXTE eigene Texte mit
+const TX_MATHE = { titel: "🔢 Mathe üben", runde: "Mathe-Runde", gezielt: "Mathe: Gezielt üben", gezieltTitel: "🎯 Mathe gezielt üben", probe: "Probe-Arbeit",
+  coach: COACH_M, lob: LOB_M, mut: MUT_M, wegOk: "So geht's:", wegNo: "So rechnest Du:", hilfe: "Hilfe im Buch: ", aehnlich: "Ähnliche Aufgaben: ",
+  gezieltLeer: "Gerade wackelt kein Thema – super! 🎉 Mach eine Mathe-Runde oder eine Probe-Arbeit. Danach weiß ich genau, was Du noch üben kannst.",
+  probeText: "So wie in der Klassenarbeit: Zu jeder Zeile des Bogens kommt eine Aufgabe – {n} Aufgaben, ohne Tipps und ohne Lernschritte. Danach siehst Du, welche Themen schon sitzen. Du schaffst das! 💪",
+  einstTitel: "⚙️ Einstellungen · Mathe", einstHinweis: "Die Englisch-Einstellungen findest Du, wenn Du auf der Startseite auf 🇬🇧 Englisch umschaltest.",
+  einstThemen: "Gilt für die Mathe-Runde und für Gezielt üben. Die Probe-Arbeit fragt immer alle zehn Themen ab – wie in der Klassenarbeit. Rechts lässt sich die Stufe ändern, zum Beispiel wenn etwas zu leicht oder zu schwer ist.",
+  neuName: "Mathe", rundeLaenge: "⏱ Länge der Mathe-Runde",
+  aufwaermen: { ids: ["plusminus", "maldurch", "null"], titel: "Aufwärmen: Kopfrechnen", text: "Ein paar schnelle Aufgaben im Kopf – zum Warmwerden!" } };
+function TX(k) { const t = MA && MA.TEXTE; return t && t[k] !== undefined ? t[k] : TX_MATHE[k]; }
 
 // Smiley wie auf dem Selbsteinschätzungsbogen – aus den letzten Antworten auf Arbeits-Niveau (mit Hilfe zählt halb)
 function mSmiley(id) {
@@ -2408,12 +2450,12 @@ function mDauer(plan) { return mRoh(plan) * mKorrektur(); }
 function matheRunde() {
   const ziel = (S.ein.minuten || 10) * 60;
   const prio = MF.filter(d => mAktiv(d.id)).map(d => ({ id: d.id, p: mPrio(d.id) })).sort((a, b) => b.p - a.p).map(x => x.id);
-  const fokus = prio.slice(0, 2), kopfIds = ["plusminus", "maldurch", "null"].filter(id => mAktiv(id) && !fokus.includes(id));
+  const AW = TX("aufwaermen"), fokus = prio.slice(0, 2), kopfIds = AW.ids.filter(id => mDef(id) && mAktiv(id) && !fokus.includes(id));
   const mix = prio.filter(id => !fokus.includes(id));
   const bauen = n => {
     const st = [];
     if (n.w && kopfIds.length) {
-      st.push({ art: "station", ico: "🔥", titel: "Aufwärmen: Kopfrechnen", text: "Ein paar schnelle Aufgaben im Kopf – zum Warmwerden!" });
+      st.push({ art: "station", ico: "🔥", titel: AW.titel, text: AW.text });
       for (let i = 0; i < n.w; i++) st.push({ art: "m-aufgabe", skill: kopfIds[i % kopfIds.length] });
     }
     fokus.forEach((id, k) => { const d = mDef(id); st.push({ art: "station", ico: d.ico, titel: d.kurz, text: "Jetzt üben wir: " + d.text + " Wenn etwas klemmt, gibt es kleine Lernschritte." });
@@ -2442,7 +2484,7 @@ function matheRunde() {
   plan.planRoh = mRoh(plan);
   return plan;
 }
-function mThema(id) { const d = mDef(id); runde(Array.from({ length: 8 }, () => ({ art: "m-aufgabe", skill: id })), "Thema: " + d.kurz, { fach: "mathe", skill: id }); }
+function mThema(id) { const d = mDef(id); runde(Array.from({ length: 8 }, () => ({ art: "m-aufgabe", skill: id })), "Thema: " + d.kurz, { fach: mFach(), skill: id }); }
 // „wackelt“: geübt und noch nicht sicher – ☹️ oder zuletzt ein Fehler bzw. nur mit Hilfe gelöst (nur „noch nicht so weit“ zählt nicht)
 function mWackelt(id) { const v = (mF(id).verlauf || []).slice(-6), sm = mSmiley(id).ico; return v.length > 0 && (sm === "☹️" || (sm !== "😊" && v.some(x => !x.ok || x.h))); }
 function mGezieltListe() { return MF.filter(d => mAktiv(d.id) && mWackelt(d.id)).sort((a, b) => mPrio(b.id) - mPrio(a.id)); }
@@ -2453,34 +2495,36 @@ function mGezieltPlan(liste) { // je Thema erst eine Stufe leichter, dann die ei
 }
 function mGezieltStart() {
   const liste = mGezieltListe().slice(0, 3);
-  const kopfZeile = h("div", { class: "qhead" }, h("button", { class: "x", onclick: start, "aria-label": "Zurück" }, "✕"), h("div", { style: "flex:1;font-weight:800" }, "🎯 Mathe gezielt üben"));
+  const kopfZeile = h("div", { class: "qhead" }, h("button", { class: "x", onclick: mZurueck, "aria-label": "Zurück" }, "✕"), h("div", { style: "flex:1;font-weight:800" }, TX("gezieltTitel")));
   if (!liste.length) return zeige(kopfZeile,
-    h("div", { class: "card coach" }, h("div", { class: "owl" }, "🦉"), h("div", { class: "bubble" }, "Gerade wackelt kein Thema – super! 🎉 Mach eine Mathe-Runde oder eine Probe-Arbeit. Danach weiß ich genau, was Du noch üben kannst.")),
-    h("button", { class: "btn gruen", onclick: () => runde(matheRunde(), "Mathe-Runde", { fach: "mathe" }) }, "▶ Mathe-Runde starten"));
+    h("div", { class: "card coach" }, h("div", { class: "owl" }, "🦉"), h("div", { class: "bubble" }, TX("gezieltLeer"))),
+    h("button", { class: "btn gruen", onclick: () => runde(matheRunde(), TX("runde"), { fach: mFach() }) }, "▶ " + TX("runde") + " starten"));
   zeige(kopfZeile,
     h("div", { class: "card coach" }, h("div", { class: "owl" }, "🦉"), h("div", { class: "bubble" }, "Diese Themen üben wir jetzt gezielt: erst etwas leichter, dann wieder Deine Stufe. Wenn etwas klemmt, gibt es kleine Lernschritte. 💪")),
     h("div", { class: "card" }, liste.map(d => h("div", { class: "wl" }, h("span", { class: "msmiley" }, mSmiley(d.id).ico),
-      h("div", { style: "flex:1" }, h("div", { class: "e" }, d.ico + " " + d.kurz), h("div", { class: "d" }, "Stufe " + mF(d.id).stufe + " von " + d.stufen.length + " · Hilfe im Buch: " + d.hilfe))))),
-    h("button", { class: "btn gruen", onclick: () => runde(mGezieltPlan(liste), "Mathe: Gezielt üben", { fach: "mathe" }) }, "▶ Los geht's"));
+      h("div", { style: "flex:1" }, h("div", { class: "e" }, d.ico + " " + d.kurz), h("div", { class: "d" }, "Stufe " + mF(d.id).stufe + " von " + d.stufen.length + " · " + TX("hilfe") + d.hilfe))))),
+    h("button", { class: "btn gruen", onclick: () => runde(mGezieltPlan(liste), TX("gezielt"), { fach: mFach() }) }, "▶ Los geht's"));
 }
 
 /* ---------- Probe-Arbeit: eine Aufgabe je Zeile des Bogens, auf Arbeits-Niveau, ohne Tipps ---------- */
 function mProbeStart() {
   const letzte = (mS().proben || []).slice(-5).reverse();
   const plan = mische(MF.map(d => ({ art: "m-aufgabe", skill: d.id, stufe: d.testStufe + Math.floor(Math.random() * (d.stufen.length - d.testStufe + 1)) })));
-  zeige(h("div", { class: "qhead" }, h("button", { class: "x", onclick: start, "aria-label": "Zurück" }, "✕"), h("div", { style: "flex:1;font-weight:800" }, "📝 Probe-Arbeit")),
-    h("div", { class: "card coach" }, h("div", { class: "owl" }, "🦉"), h("div", { class: "bubble" },
-      "So wie in der Klassenarbeit: Zu jeder Zeile des Bogens kommt eine Aufgabe – " + MF.length + " Aufgaben, ohne Tipps und ohne Lernschritte. Danach siehst Du, welche Themen schon sitzen. Du schaffst das! 💪")),
+  zeige(h("div", { class: "qhead" }, h("button", { class: "x", onclick: mZurueck, "aria-label": "Zurück" }, "✕"), h("div", { style: "flex:1;font-weight:800" }, "📝 " + TX("probe"))),
+    h("div", { class: "card coach" }, h("div", { class: "owl" }, "🦉"), h("div", { class: "bubble" }, TX("probeText").replace("{n}", MF.length))),
     (S.ein.mAus || []).length ? h("div", { class: "hinweis", style: "margin-bottom:12px" }, "Die Probe-Arbeit fragt immer alle Themen ab – auch die, die in ⚙️ abgewählt sind.") : null,
     h("div", { class: "card" }, h("div", { class: "muted" }, "Für die " + MA.ARBEIT + "."),
-      h("button", { class: "btn gruen", style: "margin-top:10px", onclick: () => runde(plan, "Probe-Arbeit", { fach: "mathe", probe: true, endeFn: mProbeEnde }) }, "▶ Probe-Arbeit starten")),
-    letzte.length ? h("div", { class: "card" }, h("h2", {}, "Deine letzten Probe-Arbeiten"),
+      h("button", { class: "btn gruen", style: "margin-top:10px", onclick: () => runde(plan, TX("probe"), { fach: mFach(), probe: true, endeFn: mProbeEnde }) }, "▶ " + TX("probe") + " starten")),
+    letzte.length ? h("div", { class: "card" }, h("h2", {}, "Deine letzten Versuche"),
       letzte.map(x => h("div", { class: "row", style: "margin:4px 0" }, h("span", { style: "flex:1" }, datumLang(x.d)), h("b", {}, x.r + " von " + x.n + " (" + Math.round(x.r / x.n * 100) + " %)")))) : null);
 }
 function mProbeEnde(R) {
+  modul(R.fach === "gram" ? "gram" : "mathe");
   const erg = R.probeErg || {}, n = MF.length, r = MF.filter(d => erg[d.id]).length, p = Math.round(r / n * 100), falsch = MF.filter(d => !erg[d.id]);
   mS().proben = (mS().proben || []).concat([{ d: heute(), n, r }]).slice(-20);
   S.sterne += 5; speichern(); badgesPruefen(); ton("fertig"); if (p >= 80) konfetti(); standSenden();
+  const mitSpiel = R.fach !== "gram" || S.spielEnglischAm !== heute(); // Unit 1: Spiel nur, wenn es heute noch keins für Englisch gab
+  if (p >= 80 && R.fach === "gram" && mitSpiel) { S.spielEnglischAm = heute(); speichern(); }
   const neueSticker = BADGES.filter(b => S.badges[b.id] === true && !(R.stickerVorher || new Set()).has(b.id));
   const satz = p === 100 ? "Alles richtig! Du bist super vorbereitet. 🏆" : p >= 80 ? "Stark! Nur noch wenige Themen, dann sitzt alles. 💪"
     : "Gut, dass Du die Probe-Arbeit gemacht hast! Jetzt weißt Du genau, was Du noch üben kannst. 🌱";
@@ -2488,14 +2532,14 @@ function mProbeEnde(R) {
     h("div", { class: "card coach" }, h("div", { class: "owl" }, "🦉"), h("div", { class: "bubble" }, satz)),
     h("div", { class: "card", style: "text-align:center" }, h("div", { style: "font-size:48px" }, "📝"),
       h("div", { style: "font-size:28px;font-weight:900" }, r + " von " + n + " richtig"), h("div", { class: "muted" }, p + " % · +5 Bonus-⭐")),
-    p >= 80 ? truhe() : (neueSticker.length ? stickerKarte(neueSticker, spielTier()) : null),
+    p >= 80 ? truhe(mitSpiel) : (neueSticker.length ? stickerKarte(neueSticker, spielTier()) : null),
     h("div", { class: "card" }, h("h2", {}, "So lief es je Thema"),
       MF.map(d => h("div", { class: "wl" }, h("span", { class: "msmiley" }, erg[d.id] ? "✅" : "✏️"),
-        h("div", { style: "flex:1" }, h("div", { class: "e" }, d.ico + " " + d.kurz), erg[d.id] ? null : h("div", { class: "d" }, "Hilfe im Buch: " + d.hilfe + " · Ähnliche Aufgaben: " + d.aehnlich))))),
-    falsch.length ? h("button", { class: "btn gruen", style: "margin-bottom:12px", onclick: () => runde(mGezieltPlan(falsch.slice(0, 3)), "Mathe: Gezielt üben", { fach: "mathe" }) },
+        h("div", { style: "flex:1" }, h("div", { class: "e" }, d.ico + " " + d.kurz), erg[d.id] ? null : h("div", { class: "d" }, TX("hilfe") + d.hilfe + " · " + TX("aehnlich") + d.aehnlich))))),
+    falsch.length ? h("button", { class: "btn gruen", style: "margin-bottom:12px", onclick: () => runde(mGezieltPlan(falsch.slice(0, 3)), TX("gezielt"), { fach: mFach() }) },
       "🎯 " + (falsch.length === 1 ? "Dieses Thema" : "Die " + Math.min(3, falsch.length) + " wichtigsten Themen") + " gezielt üben") : null,
-    feedbackZeile({ bereich: "Probe-Arbeit", richtig: r, gesamt: n }),
-    h("div", { class: "row" }, h("button", { class: "btn weiss", style: "flex:1", onclick: start }, "🏠 Start"), h("button", { class: "btn", style: "flex:1", onclick: mProbeStart }, "📝 Neue Probe-Arbeit")));
+    feedbackZeile({ bereich: TX("probe"), richtig: r, gesamt: n }),
+    h("div", { class: "row" }, h("button", { class: "btn weiss", style: "flex:1", onclick: mZurueck }, "🏠 Start"), h("button", { class: "btn", style: "flex:1", onclick: mProbeStart }, "📝 Noch einmal")));
 }
 
 /* ---------- Bilder: Umrechnungs-Treppe, Einheitentafel, Pfeilmodell ---------- */
@@ -2530,6 +2574,9 @@ function mBild(b, an) {
     const inv = { "+": "−", "−": "+", "·": ":", ":": "·" }[b.op];
     return h("div", { class: "pfeil" }, h("div", {}, MA.fz(b.a) + " ──(" + b.op + " " + MA.fz(b.b) + ")──▶ " + MA.fz(b.c)), h("div", {}, MA.fz(b.a) + " ◀──(" + inv + " " + MA.fz(b.b) + ")── " + MA.fz(b.c)));
   }
+  if (b.art === "lesetext") return h("div", { class: "lesetext" }, b.titel ? h("div", { style: "font-weight:900;margin-bottom:4px" }, b.titel) : null, b.absaetze.map(p => h("p", {}, p)));
+  if (b.art === "audio") return h("div", { class: "hoerbox" }, h("div", { style: "font-weight:900" }, "🎧 " + b.titel), h("audio", { controls: "", preload: "auto", src: b.src }), b.hinweis ? h("div", { class: "muted", style: "font-size:14px" }, b.hinweis) : null);
+  if (b.art === "svg") return h("div", { class: "gsvg", html: b.svg });
   return null;
 }
 
@@ -2552,11 +2599,19 @@ function mEingabe(T, cb) {
     return el;
   }
   tasten = null;
+  if (E.typ === "text") { // englische Antwort (Wort oder Satz)
+    const inp = h("input", { class: "tip lang", type: "text", inputmode: "text", enterkeyhint: "done", autocomplete: "off", autocorrect: "off", autocapitalize: "off", spellcheck: "false", placeholder: E.platz || "Antwort auf Englisch", "aria-label": "Antwort" });
+    const los = () => cb(inp.value);
+    inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); los(); } });
+    const box = h("div", { class: "mein" }, inp, pruefKnopf(los));
+    box.fokus = () => setTimeout(() => inp.focus(), 50);
+    return box;
+  }
   if (E.typ === "reihe") { // Angaben der Reihe nach antippen, die kleinste zuerst
     const gewaehlt = [], reihe = h("div", { class: "mreihe" }), knoepfe = E.optionen.map((o, i) => h("button", { class: "opt", onclick: () => nimm(i) }, o));
     const zeigen = () => {
-      const teile = []; gewaehlt.forEach((i, k) => { if (k) teile.push(h("span", { class: "einh" }, "<")); teile.push(h("span", { class: "chip on" }, E.optionen[i])); });
-      setze(reihe, teile.length ? teile : h("span", { class: "muted" }, "Tippe die Angaben der Reihe nach an – die kleinste zuerst."));
+      const teile = []; gewaehlt.forEach((i, k) => { if (k && E.trenner === undefined) teile.push(h("span", { class: "einh" }, "<")); teile.push(h("span", { class: "chip on" }, E.optionen[i])); });
+      setze(reihe, teile.length ? teile : h("span", { class: "muted" }, E.hinweis || "Tippe die Angaben der Reihe nach an – die kleinste zuerst."));
     };
     const nimm = i => { if (gewaehlt.includes(i)) return; gewaehlt.push(i); knoepfe[i].disabled = true; zeigen(); if (gewaehlt.length === E.optionen.length) setTimeout(() => cb(gewaehlt.slice()), 300); };
     const zurueck = h("button", { class: "btn weiss klein", onclick: () => { const i = gewaehlt.pop(); if (i !== undefined) knoepfe[i].disabled = false; zeigen(); } }, "↩ Zurück");
@@ -2589,7 +2644,7 @@ function mAntwortText(T, e) {
   const E = T.eingabe;
   if (e && e.nicht) return "geht nicht";
   if (E.typ === "wahl") return E.optionen[e];
-  if (E.typ === "reihe") return (e || []).map(i => E.optionen[i]).join(" < ");
+  if (E.typ === "reihe") return (e || []).map(i => E.optionen[i]).join(E.trenner !== undefined ? E.trenner : " < ");
   if (E.typ === "uhr") return (e[0] || "0") + ":" + String(e[1] || "0").padStart(2, "0") + " Uhr";
   if (E.typ === "zwei") return (e[0] || "0") + " " + E.einheiten[0] + " " + (e[1] || "0") + " " + E.einheiten[1];
   return String(e).trim() + (E.einheit ? " " + E.einheit : "");
@@ -2642,12 +2697,12 @@ function mAufgabe(R, s) {
     if (stufenKnopf) stufenKnopf.classList.add("hidden");
     mErgebnis(R, s, A, erg, hilfe);
     const plus = erg === "ok" ? (hilfe ? 1 : 2) : erg === "fast" ? 1 : 0;
-    const text = erg === "ok" ? "✅ " + zufall(LOB_M) + " +" + plus + " ⭐" + (r.text ? " " + r.text : "")
-      : erg === "fast" ? "🤏 " + r.text + " +1 ⭐" : (r.text ? "💡 " + r.text : zufall(MUT_M)) + (mehr ? " " + zufall(MUT_M) : "");
+    const text = erg === "ok" ? "✅ " + zufall(TX("lob")) + " +" + plus + " ⭐" + (r.text ? " " + r.text : "")
+      : erg === "fast" ? "🤏 " + r.text + " +1 ⭐" : (r.text ? "💡 " + r.text : zufall(TX("mut"))) + (mehr ? " " + zufall(TX("mut")) : "");
     const mitSchritten = erg !== "ok" && A.schritte && !R.probe;
     setze(fb, h("div", { class: "feedback " + (erg === "ok" ? "ok" : erg === "fast" || r.knapp ? "fast" : "no") }, text,
       A.teile.length === 1 && erg !== "ok" ? h("div", { style: "margin-top:4px" }, "Du: " + mAntwortText(T, e)) : null,
-      h("div", { class: "mweg" }, h("div", { class: "muted", style: "font-weight:800" }, erg === "ok" ? "So geht's:" : "So rechnest Du:"), A.weg.map(z => h("div", {}, z))),
+      h("div", { class: "mweg" }, h("div", { class: "muted", style: "font-weight:800" }, erg === "ok" ? TX("wegOk") : TX("wegNo")), A.weg.map(z => h("div", {}, z))),
       erg !== "ok" && !R.probe ? mBild(A.bild) : null),
       mitSchritten ? h("button", { class: "btn gruen", style: "margin-top:12px", onclick: () => mLernschritte(R, s, A, false) }, "🪜 Schritt für Schritt üben") : null,
       weiterKnopf(R));
@@ -2655,7 +2710,7 @@ function mAufgabe(R, s) {
   }
   zeige(kopf(R),
     h("div", { class: "card prompt" }, h("div", { class: "lbl" }, def.ico + " " + A.lbl + (R.probe ? "" : " · Stufe " + stufe)),
-      h("div", { class: "wort mfrage", style: A.frage.length > 28 ? "font-size:23px" : "" }, A.frage)),
+      h("div", { class: "wort mfrage", style: A.frage.length > 48 ? "font-size:19px" : A.frage.length > 28 ? "font-size:23px" : "" }, A.frage), A.vorlage ? mBild(A.vorlage) : null),
     erledigt, bereich, tippBox,
     tippKnopf || stufenKnopf ? h("div", { class: "row", style: "margin-top:12px" }, tippKnopf, stufenKnopf) : null, fb);
   zeigeTeil();
@@ -2670,7 +2725,7 @@ function mBeispiel(R, s, stufe) {
       h("div", { class: "muted", style: "font-weight:800" }, "Beispiel:"), h("div", { class: "mfrage", style: "font-size:24px;font-weight:900" }, B.frage),
       B.teile.length > 1 ? B.teile.map(T => h("div", { class: "mweg" }, "→ " + T.loesungText)) : null,
       h("div", { class: "mweg" }, B.weg.map(z => h("div", {}, z))), mBild(B.bild),
-      h("div", { class: "muted", style: "margin-top:8px" }, "Im Buch: " + def.hilfe)),
+      h("div", { class: "muted", style: "margin-top:8px" }, TX("hilfe") + def.hilfe)),
     h("button", { class: "btn gruen", id: "weiter", onclick: () => { mF(s.skill).gesehen[stufe] = true; speichern(); mAufgabe(R, s); } }, "Verstanden – jetzt Du! ➜"));
   document.getElementById("weiter").focus();
 }
@@ -2753,6 +2808,7 @@ function fachSchalter() {
   return h("div", { class: "chips", style: "margin-bottom:14px;justify-content:center" }, knopf("englisch", "🇬🇧 Englisch"), knopf("mathe", "🔢 Mathe"));
 }
 function matheStart() {
+  modul("mathe");
   const sr = serie(), plan = matheRunde(), wackel = mGezieltListe().length;
   const zeilen = MF.map(d => { const sm = mSmiley(d.id), F = mF(d.id), an = mAktiv(d.id);
     return h("button", { class: "mzeile" + (an ? "" : " aus"), onclick: () => mThema(d.id), title: sm.text },
@@ -2791,29 +2847,29 @@ function mEinstellungen() {
         speichern(); einstellungen(); } }, an ? "an" : "aus"),
       h("div", { style: "flex:1;min-width:0" }, h("div", { class: "e" }, mSmiley(d.id).ico + " " + d.ico + " " + d.kurz), h("div", { class: "d" }, "Buch: " + d.hilfe)), sel);
   });
-  zeige(h("div", { class: "qhead" }, h("button", { class: "x", onclick: start, "aria-label": "Zurück" }, "✕"), h("div", { style: "flex:1;font-weight:800" }, "⚙️ Einstellungen · Mathe")),
-    h("div", { class: "hinweis", style: "margin-bottom:12px" }, "Die Englisch-Einstellungen findest Du, wenn Du auf der Startseite auf 🇬🇧 Englisch umschaltest."),
+  zeige(h("div", { class: "qhead" }, h("button", { class: "x", onclick: mZurueck, "aria-label": "Zurück" }, "✕"), h("div", { style: "flex:1;font-weight:800" }, TX("einstTitel"))),
+    h("div", { class: "hinweis", style: "margin-bottom:12px" }, TX("einstHinweis")),
     h("div", { class: "card" }, h("h2", {}, "Welche Themen übst Du?"),
-      h("div", { class: "muted", style: "margin-bottom:8px" }, "Gilt für die Mathe-Runde und für Gezielt üben. Die Probe-Arbeit fragt immer alle zehn Themen ab – wie in der Klassenarbeit. Rechts lässt sich die Stufe ändern, zum Beispiel wenn etwas zu leicht oder zu schwer ist."),
+      h("div", { class: "muted", style: "margin-bottom:8px" }, TX("einstThemen")),
       themen,
       h("button", { class: "btn weiss klein", style: "margin-top:10px", onclick: () => { S.ein.mAus = []; speichern(); einstellungen(); } }, "Alle Themen")),
     h("div", { class: "card" }, h("h2", {}, "Runde und Ton"),
       h("div", { class: "row" }, h("span", { style: "flex:1" }, "Töne bei Antworten"), h("button", { class: "chip" + (S.ein.ton ? " on" : ""), onclick: () => { S.ein.ton = !S.ein.ton; speichern(); einstellungen(); } }, S.ein.ton ? "an" : "aus")),
       h("div", { class: "row", style: "margin-top:10px" }, h("span", { style: "flex:1" }, "🦉 Eule liest die Stationen vor (Deutsch)"), schalter("euleSpricht")),
-      h("div", { style: "font-weight:700;margin-top:14px" }, "⏱ Länge der Mathe-Runde"),
+      h("div", { style: "font-weight:700;margin-top:14px" }, TX("rundeLaenge")),
       h("div", { class: "chips", style: "margin-top:6px" }, [5, 10, 15].map(m => h("button", { class: "chip" + ((S.ein.minuten || 10) === m ? " on" : ""), onclick: () => { S.ein.minuten = m; speichern(); einstellungen(); } }, "ca. " + m + " Min"))),
       h("div", { class: "muted", style: "margin-top:6px" }, "Gilt auch für die Englisch-Tagesrunde.")),
-    h("div", { class: "card" }, h("h2", {}, "Mathe neu anfangen"),
-      h("div", { class: "muted", style: "margin-bottom:8px" }, "Zum Beispiel nach dem Ausprobieren durch Erwachsene: Stufen, Smileys und Probe-Arbeiten auf null. Sterne, Tiere, Sticker und Englisch bleiben. Vorher speichert die App eine Sicherung als Datei."),
-      h("button", { class: "btn klein", onclick: mNeustart }, "🔄 Mathe-Stand auf null setzen")),
+    h("div", { class: "card" }, h("h2", {}, TX("neuName") + " neu anfangen"),
+      h("div", { class: "muted", style: "margin-bottom:8px" }, "Zum Beispiel nach dem Ausprobieren durch Erwachsene: Stufen, Smileys und Probe-Arbeiten von „" + TX("neuName") + "“ auf null. Sterne, Tiere, Sticker und alles andere bleiben. Vorher speichert die App eine Sicherung als Datei."),
+      h("button", { class: "btn klein", onclick: mNeustart }, "🔄 Stand auf null setzen")),
     gemeinsameKarten(),
     h("div", { class: "muted", style: "text-align:center" }, MA.ARBEIT + " · " + MF.length + " Themen"));
 }
 function mNeustart() {
-  if (!confirm("Mathe-Stand auf null setzen?\n\nGelöscht werden: Stufen, Smileys, Mathe-Antworten und Probe-Arbeiten.\nBleiben: Sterne, Tiere, Sticker, Englisch und alle Einstellungen.\n\nVorher wird eine Sicherung als Datei gespeichert.")) return;
-  datenHerunterladen("lernstand-vor-mathe-neustart-" + heute() + ".json", S);
-  S.mathe = { f: {}, rundenDauer: [], richtig: 0, runden: 0, proben: [] };
-  speichern(); dateiSpeichern(); toast("🔄 Mathe-Stand auf null gesetzt."); einstellungen();
+  if (!confirm("Stand von „" + TX("neuName") + "“ auf null setzen?\n\nGelöscht werden: Stufen, Smileys, Antworten und Probe-Arbeiten dieses Teils.\nBleiben: Sterne, Tiere, Sticker, alle anderen Teile und alle Einstellungen.\n\nVorher wird eine Sicherung als Datei gespeichert.")) return;
+  datenHerunterladen("lernstand-vor-" + mFach() + "-neustart-" + heute() + ".json", S);
+  S[mFach()] = { f: {}, rundenDauer: [], richtig: 0, runden: 0, proben: [] };
+  speichern(); dateiSpeichern(); toast("🔄 Auf null gesetzt."); einstellungen();
 }
 // Karte „Deine Themen heute“ am Ende einer Mathe-Runde
 function mRundenThemen(R) {
@@ -2822,6 +2878,83 @@ function mRundenThemen(R) {
   return h("div", { class: "card" }, h("h2", {}, "Deine Themen heute"),
     ids.map(id => { const d = mDef(id), sm = mSmiley(id); return h("div", { class: "wl" }, h("span", { class: "msmiley" }, sm.ico),
       h("div", { style: "flex:1" }, h("div", { class: "e" }, d.ico + " " + d.kurz), h("div", { class: "d" }, sm.text + " · Stufe " + mF(id).stufe + " von " + d.stufen.length))); }));
+}
+
+/* ---------- Englisch Unit 1: Startseite (Grammatik, Gegenteile, Lesen, Hören, Schreiben) ---------- */
+function gStart() {
+  if (!modul("gram")) return start();
+  const plan = matheRunde(), wackel = mGezieltListe().length;
+  const zeilen = MF.map(d => { const sm = mSmiley(d.id), F = mF(d.id), an = mAktiv(d.id);
+    return h("button", { class: "mzeile" + (an ? "" : " aus"), onclick: () => mThema(d.id), title: sm.text },
+      h("span", { class: "msmiley", "aria-label": sm.text }, sm.ico),
+      h("span", { style: "flex:1" }, h("b", {}, d.ico + " " + d.kurz), h("span", { class: "muted", style: "display:block" }, d.text),
+        h("span", { class: "muted", style: "display:block;font-size:13px" }, "Stufe " + F.stufe + " von " + d.stufen.length + " · " + d.hilfe + " · " + d.aehnlich)),
+      h("span", { class: "tag" }, an ? "üben ➜" : "abgewählt")); });
+  zeige(
+    h("div", { class: "top" }, h("button", { class: "pill", onclick: start, "aria-label": "Zurück zur Englisch-Startseite", title: "Zurück" }, "⬅"), h("h1", {}, TX("titel")),
+      h("span", { class: "pill" }, "⭐ " + S.sterne),
+      h("button", { class: "pill", onclick: () => feedbackDialog({ bereich: "Unit-1-Startseite" }), "aria-label": "Feedback geben", title: "Feedback geben" }, "💬"),
+      h("button", { class: "pill", onclick: mEinstellungen, "aria-label": "Einstellungen" }, "⚙️")),
+    h("div", { class: "card coach" }, h("div", { class: "owl" }, "🦉"), h("div", { class: "bubble" }, zufall(TX("coach")))),
+    h("div", { class: "card" },
+      h("button", { class: "btn gruen", onclick: () => runde(plan, TX("runde"), { fach: "gram" }) }, "▶ " + TX("runde") + " starten · ca. " + Math.max(1, Math.round(mDauer(plan) / 60)) + " Min"),
+      h("button", { class: "btn", style: "margin-top:12px", onclick: mProbeStart }, "📝 " + TX("probe") + " (wie in der Englischarbeit)"),
+      h("button", { class: "btn weiss", style: "margin-top:12px", onclick: mGezieltStart }, "🎯 Gezielt üben" + (wackel ? " · " + wackel + (wackel === 1 ? " Thema wackelt" : " Themen wackeln") : "")),
+      h("button", { class: "btn weiss", style: "margin-top:12px", onclick: gText }, "✍️ Text über meine Familie schreiben")),
+    h("div", { class: "card" }, h("h2", {}, "Das kann / kenne ich (SEB)"),
+      h("div", { class: "muted", style: "margin-bottom:6px" }, "Für die " + MA.ARBEIT + ". 😊 sicher · 😐 mit Nachschauen · ☹️ brauche Hilfe · ⚪ noch nicht geübt. Tippe auf ein Thema, um es allein zu üben."),
+      zeilen,
+      h("div", { class: "muted", style: "margin-top:8px" }, "Die Wörter (Vocabulary Unit 1 bis „rule“ auf S. 237) übst Du wie immer auf der Englisch-Startseite: Tagesrunde, Vokabeltest, Karteikarten."),
+      SERVER ? h("div", { class: "muted", style: "margin-top:6px" }, "✅ Dein Fortschritt wird automatisch im Ordner der App gespeichert.") : null));
+  dateiWarnung();
+}
+
+/* ---------- Text über meine Familie: schreiben und einfache Regeln prüfen (Großschreibung, Punkt, Apostroph, Sätze, Adjektive) ---------- */
+const G_ADJ = ["nice", "young", "old", "new", "big", "small", "funny", "tidy", "quiet", "cool", "awesome", "weird", "great", "happy", "little", "lucky", "careful", "useful"];
+const G_GROSS = ["english", "england", "german", "germany", "london", "brighton", "scotland", "ireland", "manchester", "monday", "tuesday", "wednesday", "thursday", "friday",
+  "saturday", "sunday", "january", "february", "april", "june", "july", "august", "september", "october", "november", "december"];
+const G_APO = { im: "I'm", dont: "don't", isnt: "isn't", arent: "aren't", thats: "that's", whats: "what's", shes: "she's", theyre: "they're", youre: "you're", ive: "I've", cant: "can't", wheres: "where's" };
+function gTextPruefen(text) {
+  const t = String(text).replace(/[’´`‘]/g, "'").trim(), out = [];
+  if (!t) return { saetze: 0, punkte: [], adj: [] };
+  const saetze = (t.match(/[^.!?]+[.!?]*/g) || []).map(s => s.trim()).filter(s => /[A-Za-z]/.test(s));
+  saetze.forEach((s, i) => {
+    const kurz = s.length > 36 ? s.slice(0, 36) + " …" : s;
+    if (/^[a-z]/.test(s)) out.push("Satz " + (i + 1) + " („" + kurz + "“): Am Satzanfang groß schreiben.");
+    if (!/[.!?]$/.test(s)) out.push("Satz " + (i + 1) + " („" + kurz + "“): Am Ende fehlt ein Punkt.");
+  });
+  const worte = t.split(/[^A-Za-z']+/).filter(Boolean);
+  if (worte.some(w => w === "i" || /^i'(m|ve|ll|d)$/.test(w))) out.push("„I“ (ich) schreibt man immer groß – auch I'm.");
+  [...new Set(worte.map(w => w.toLowerCase()).filter(w => G_APO[w]))].forEach(w => out.push("„" + w + "“ → mit Apostroph: " + G_APO[w]));
+  [...new Set(worte.filter(w => G_GROSS.includes(w)))].forEach(w => out.push("„" + w + "“ schreibt man groß: " + w.charAt(0).toUpperCase() + w.slice(1)));
+  const adj = [...new Set(worte.map(w => w.toLowerCase()).filter(w => G_ADJ.includes(w)))];
+  return { saetze: saetze.length, punkte: out, adj };
+}
+function gText() {
+  modul("gram"); const M = mS(); M.texte = M.texte || [];
+  const feld = h("textarea", { class: "gtext", rows: "9", spellcheck: "false", autocapitalize: "off", autocorrect: "off", placeholder: "My name is … I'm … years old. I have …", "aria-label": "Dein Text" });
+  feld.value = M.entwurf || "";
+  const erg = h("div");
+  feld.addEventListener("input", () => { M.entwurf = feld.value; speichern(); });
+  function pruefen() {
+    const r = gTextPruefen(feld.value);
+    if (!r.saetze) { setze(erg, h("div", { class: "hinweis" }, "Schreib zuerst ein paar Sätze. 😊")); return; }
+    const ziele = [[r.saetze >= 6, "Mindestens sechs Sätze (Du hast " + r.saetze + ")"], [r.adj.length >= 3, "Mindestens drei Adjektive (" + (r.adj.join(", ") || "noch keins") + ")"],
+      [r.punkte.length === 0, "Großbuchstaben, Punkte und Apostrophe"]];
+    const gut = ziele.every(z => z[0]), neu = gut && M.letzterGuterText !== feld.value;
+    if (neu) { S.sterne += 3; M.letzterGuterText = feld.value; M.texte = M.texte.concat([{ d: heute(), t: feld.value }]).slice(-5); speichern(); badgesPruefen(); ton("fertig"); konfetti(); }
+    setze(erg, h("div", { class: "card" }, h("h2", {}, gut ? "🎉 Super Text!" + (neu ? " +3 ⭐" : "") : "✏️ Schau noch einmal hin"),
+      ziele.map(z => h("div", { class: "wl" }, h("span", { class: "msmiley" }, z[0] ? "✅" : "✏️"), h("div", { style: "flex:1" }, z[1]))),
+      r.punkte.length ? h("div", { class: "mweg" }, r.punkte.map(p => h("div", {}, "• " + p))) : null,
+      h("div", { class: "muted", style: "margin-top:8px" }, "Die App prüft: Großbuchstaben am Satzanfang und bei I, Ländern, Städten, Wochentagen und English, Punkte, Apostrophe, die Zahl der Sätze und Adjektive. Namen von Menschen (Lisa, Tom) erkennt sie nicht – die prüfst Du selbst. Lass Deinen Text zusätzlich von jemandem lesen.")));
+  }
+  zeige(h("div", { class: "qhead" }, h("button", { class: "x", onclick: gStart, "aria-label": "Zurück" }, "✕"), h("div", { style: "flex:1;font-weight:800" }, "✍️ Text über meine Familie")),
+    h("div", { class: "card coach" }, h("div", { class: "owl" }, "🦉"), h("div", { class: "bubble" }, "Schreib mindestens sechs Sätze über Deine Familie und benutze mindestens drei Adjektive (nice, young, old, new, big, small). Dann tippe auf „Prüfen“. 💪")),
+    h("div", { class: "card" }, h("div", { class: "muted", style: "margin-bottom:8px" }, "Satzanfänge: My name is … · I'm … years old. · I have … brother(s) / sister(s). · My mum's / dad's name is … · My family is from … · We live in a … house / flat in … · My favourite room is … · We have a pet. Its name is …"),
+      feld,
+      h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn gruen", style: "flex:1", onclick: pruefen }, "✅ Prüfen"),
+        h("button", { class: "btn weiss", style: "flex:1", onclick: () => { if (feld.value.trim()) sprichMix([{ t: feld.value, l: "en" }]); } }, "🔊 Vorlesen"))),
+    erg);
 }
 
 /* ================== Tastatur ================== */
@@ -2841,7 +2974,15 @@ document.addEventListener("keydown", e => {
 const _zeige = zeige; // Tastenbelegung bei jedem Bildschirmwechsel zurücksetzen
 zeige = function (...els) { tasten = null; _zeige(...els); };
 
+// 28. November 2026: Die Seiten 236 und 237 sind neu. Wer bisher alle Seiten (231 bis 235) gewählt hatte, bekommt sie einmalig dazu.
+function migrieren() {
+  S.migr = S.migr || {};
+  if (S.migr.seiten237) return;
+  if ([231, 232, 233, 234, 235].every(x => S.ein.seiten.includes(x))) SEITEN.forEach(x => { if (!S.ein.seiten.includes(x)) S.ein.seiten.push(x); });
+  S.ein.seiten.sort((a, b) => a - b); S.migr.seiten237 = true; speichern();
+}
 standLaden().then(() => {
+  migrieren();
   if (SERVER) (S.feedback || []).filter(e => !e.gesendet).forEach(feedbackSenden);
   start();
 });

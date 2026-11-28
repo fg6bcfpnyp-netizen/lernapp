@@ -1,5 +1,5 @@
 // Vokabeln für die LernApp.
-// Quelle: gescannte Schulbuchseiten 231 bis 235 (Unit 1, Vocabulary) im Ordner "Englisch".
+// Quelle: gescannte Schulbuchseiten 231 bis 235 (Unit 1, Vocabulary) im Ordner "Englisch"; S. 235 (Part B) bis 237 („rule“) aus „Englisch Arbeit“ (28. November 2026).
 // Neue Wörter einfach unten anhängen. Felder:
 //   s   = Seite im Buch (wird in der App als Lektion angezeigt)
 //   en  = englisches Wort (so wird es angezeigt)
@@ -143,7 +143,57 @@ window.VOKABELN = [
   { s: 235, en: "this name", de: "dieser Name" },
   { s: 235, en: "(to) look at sth.", de: "etwas anschauen, ansehen", bsp: "Look at the picture on page 28.", acc: ["look at", "look at sth", "look at something"], say: "look at something", syn: ["watch"] },
   { s: 235, en: "(to) look sth. up", de: "etwas nachschlagen", bsp: "Look up the word in the dictionary.", acc: ["look up", "look sth up", "look something up"], say: "look something up" },
-  { s: 235, en: "(to) check", de: "(über)prüfen, kontrollieren", bsp: "Check your partner's sentences." }
+  { s: 235, en: "(to) check", de: "(über)prüfen, kontrollieren", bsp: "Check your partner's sentences." },
+  // ---------- Seite 235, Part B (ergänzt am 28. November 2026 aus den Scans in „Englisch Arbeit“) ----------
+  { s: 235, en: "(to) get", de: "(sich) etwas besorgen, (sich) etwas holen", bsp: "Can you go upstairs and get my book?" },
+  { s: 235, en: "drink", de: "das Getränk", hinweis: "das Nomen: ein Getränk" },
+  { s: 235, en: "(to) drink", de: "trinken", hinweis: "das Verb: trinken" },
+  { s: 235, en: "Are there any ...?", de: "Gibt es (irgendwelche) ...?", acc: ["are there any"], bsp: "Are there any cats in your garden? – No, there aren't any cats in my garden." },
+  { s: 235, en: "glass", de: "das Glas" },
+  { s: 235, en: "kitchen", de: "die Küche" },
+  { s: 235, en: "(to) be fun", de: "Spaß machen", bsp: "Reading is fun.", acc: ["be fun"], nicht: { "have fun": "have fun heißt „Spaß haben“. „Spaß machen“ ist be fun: Reading is fun." } },
+  { s: 235, en: "(to) have fun", de: "Spaß haben, sich amüsieren", bsp: "I have fun when I watch films.", acc: ["have fun"], nicht: { "be fun": "be fun heißt „Spaß machen“. „Spaß haben“ ist have fun." } },
+  { s: 235, en: "bedroom", de: "das Schlafzimmer" },
+  { s: 235, en: "quiet", de: "ruhig, still, leise", bsp: "Be quiet, please, 7L." },
+  { s: 235, en: "tidy", de: "ordentlich" },
+  { s: 235, en: "clothes", de: "die Kleidung, die Kleidungsstücke", tip: "clothes ist ein Pluralwort: All her clothes are red. – Ihre gesamte Kleidung ist rot.", bsp: "All her clothes are red." },
+  { s: 235, en: "on the bed", de: "auf dem Bett" },
+  { s: 235, en: "on that chair", de: "auf dem Stuhl (dort), auf jenem Stuhl" },
+  // ---------- Seite 236 ----------
+  { s: 236, en: "bin", de: "der Abfalleimer" },
+  { s: 236, en: "behind", de: "hinter", bsp: "The dog is behind the cat.", tip: "Gegenteil: in front of (vor)" },
+  { s: 236, en: "in front of", de: "vor (räumlich)", bsp: "The cat is in front of the dog.", tip: "Gegenteil: behind (hinter)" },
+  { s: 236, en: "door", de: "die Tür" },
+  { s: 236, en: "TV", de: "der Fernseher, das Fernsehgerät", acc: ["tv", "television"] },
+  { s: 236, en: "(to) watch TV", de: "fernsehen", acc: ["watch tv", "watch television"] },
+  { s: 236, en: "guys", de: "Leute (umgangssprachlich)", tip: "guy heißt umgangssprachlich „Mann“ oder „Junge“. guys sagt man auch zu Frauen und Mädchen: Hey, you guys! Wait for me.", bsp: "Hey, you guys! Wait for me." },
+  { s: 236, en: "photo", de: "das Foto", tip: "English: in the photo – German: auf dem Foto" },
+  { s: 236, en: "young", de: "jung", tip: "Gegenteil: old" },
+  { s: 236, en: "That's me.", de: "Das bin ich.", acc: ["that's me", "that is me"], bsp: "This is me, and that's you." },
+  { s: 236, en: "really", de: "wirklich", bsp: "Our maths teacher is really nice." },
+  { s: 236, en: "next to", de: "neben", bsp: "Come and sit next to me." },
+  { s: 236, en: "dead", de: "tot" },
+  { s: 236, en: "guitar", de: "die Gitarre" },
+  { s: 236, en: "late", de: "spät", bsp: "See you later." },
+  { s: 236, en: "compliment", de: "das Kompliment", tip: "Betonung auf der 1. Silbe: COMpliment" },
+  { s: 236, en: "shelf", de: "das Regal", tip: "Mehrzahl: shelves" },
+  { s: 236, en: "lamp", de: "die Lampe" },
+  { s: 236, en: "toilet", de: "die Toilette", tip: "Betonung auf der 1. Silbe: TOIlet" },
+  { s: 236, en: "bath", de: "das Bad (die Badewanne)", hinweis: "die Badewanne", nicht: { "bathroom": "bathroom ist das ganze Badezimmer. Die Badewanne heißt bath." } },
+  { s: 236, en: "bathroom", de: "das Badezimmer, das Bad", hinweis: "das ganze Zimmer", nicht: { "bath": "bath ist die Badewanne. Das Badezimmer heißt bathroom." } },
+  { s: 236, en: "armchair", de: "der Sessel" },
+  { s: 236, en: "cupboard", de: "der Schrank" },
+  { s: 236, en: "sink", de: "das Abwaschbecken, das Spülbecken" },
+  // ---------- Seite 237 (bis „rule“ – so weit kommt es in der Englischarbeit dran) ----------
+  { s: 237, en: "living room", de: "das Wohnzimmer" },
+  { s: 237, en: "sofa", de: "das Sofa" },
+  { s: 237, en: "table", de: "der Tisch" },
+  { s: 237, en: "clock", de: "die Uhr (Wand-, Stand-, Turmuhr)" },
+  { s: 237, en: "window", de: "das Fenster" },
+  { s: 237, en: "wall", de: "die Mauer; die Wand" },
+  { s: 237, en: "drawing", de: "die Zeichnung" },
+  { s: 237, en: "chant", de: "der Sprechchor" },
+  { s: 237, en: "rule", de: "die Regel, die Vorschrift" }
 ];
 
 // ---------- Kurzformen (short forms) und Langformen (long forms) ----------
