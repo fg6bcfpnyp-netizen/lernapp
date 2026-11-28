@@ -171,6 +171,8 @@ select.msel{font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;borde
 .gsvg{text-align:center;margin-top:8px}
 textarea.gtext{width:100%;box-sizing:border-box;font:inherit;font-size:18px;line-height:1.5;padding:12px;border-radius:16px;border:3px solid var(--line);outline:none;resize:vertical;background:#fff;color:var(--ink)}
 textarea.gtext:focus{border-color:var(--lila2)}
+.gnav{margin:-4px 0 10px;gap:10px}
+.gnav .btn{margin:0}
 .card.unit1{background:linear-gradient(135deg,#EEF4FF,#F7F0FF);border:3px solid #A29BFE}
 </style>
 </head>
@@ -756,6 +758,17 @@ function kopf(R) {
     h("button", { class: "pill", "aria-label": "Feedback geben", title: "Feedback geben",
       onclick: () => feedbackDialog({ bereich: R.titel, aufgabe: s.art, wort: s.w ? (s.w.kf ? s.w.k : s.w.en) : (s.A ? s.A.frage : undefined) }) }, "💬"));
 }
+// Unit 1: zur vorigen Aufgabe zurück oder überspringen. Übersprungenes bringt keine Sterne; wer mehr als ein Drittel überspringt,
+// bekommt keine Schatztruhe. Schon gewertete Aufgaben zählen beim Zurückblättern kein zweites Mal (Wunsch vom 28. November 2026).
+function gNav(R) {
+  if (R.fach !== "gram") return null;
+  const s = R.schritte[R.i] || {}, stopp = () => document.querySelectorAll("audio").forEach(a => a.pause());
+  const zurueck = h("button", { class: "btn weiss klein", style: "flex:1", onclick: () => { if (R.i > 0) { stopp(); R.i--; schritt(R); } } }, "◀ Zurück");
+  if (R.i === 0) zurueck.disabled = true;
+  const skip = s.art === "station" ? null : h("button", { class: "btn weiss klein", style: "flex:1", onclick: () => {
+    stopp(); if (s.art === "m-aufgabe" && !s.erledigt && !s.uebersprungen) { s.uebersprungen = true; R.uebersprungen = (R.uebersprungen || 0) + 1; } weiter(R); } }, "Überspringen ▶");
+  return h("div", { class: "row gnav" }, zurueck, skip);
+}
 function weiter(R) { R.i++; if (R.i >= R.schritte.length) (R.endeFn || ende)(R); else schritt(R); }
 function nochmal(R, s) { const pos = Math.min(R.schritte.length, R.i + 3); R.schritte.splice(pos, 0, Object.assign({}, s, { wieder: true })); }
 
@@ -1176,10 +1189,12 @@ function sprechen(R, s) {
 let spielSeitTagesrunde = false;
 function ende(R) {
   if (R.fach === "mathe" || R.fach === "gram") modul(R.fach);
-  const bonus = 5; S.sterne += bonus; R.sterne += bonus; S.stat.runden++; if (R.fach === "mathe" || R.fach === "gram") mS().runden = (mS().runden || 0) + 1; speichern(); badgesPruefen();
+  const aufgabenN = R.schritte.filter(x => x.art === "m-aufgabe").length, uebN = R.uebersprungen || 0;
+  const genug = uebN * 3 <= aufgabenN; // höchstens ein Drittel übersprungen
+  const bonus = genug ? 5 : 0; S.sterne += bonus; R.sterne += bonus; S.stat.runden++; if (R.fach === "mathe" || R.fach === "gram") mS().runden = (mS().runden || 0) + 1; speichern(); badgesPruefen();
   konfetti(); ton("fertig"); standSenden();
   const mathe = R.fach === "mathe" || R.fach === "gram", gram = R.fach === "gram", tagesrundeArt = R.titel === "Tagesrunde" || R.titel === "Mathe-Runde"; // je Fach ein Spiel je Tagesrunde
-  const mitTruhe = tagesrundeArt || R.titel === "Gezielt üben" || R.titel === "Mathe: Gezielt üben" || R.titel === "Grammatik-Runde" || R.titel === "Grammatik: Gezielt üben";
+  const mitTruhe = genug && (tagesrundeArt || R.titel === "Gezielt üben" || R.titel === "Mathe: Gezielt üben" || R.titel === "Grammatik-Runde" || R.titel === "Grammatik: Gezielt üben");
   // Unit 1 zählt wie Englisch: ein Spiel nur, wenn es heute noch keins für Englisch gab (Wunsch vom 28. November 2026)
   const mitSpiel = mitTruhe && (gram ? S.spielEnglischAm !== heute() : (tagesrundeArt || !spielSeitTagesrunde));
   if (mitSpiel) { spielSeitTagesrunde = true; if (R.fach !== "mathe") { S.spielEnglischAm = heute(); speichern(); } }
@@ -1212,6 +1227,8 @@ function ende(R) {
       h("div", { class: "muted" }, "Mit Wiederholungen: " + R.richtig + " von " + R.gesamt + " Antworten richtig"),
       (R.besteSerie || 0) >= 3 ? h("div", { style: "font-weight:800;margin-top:6px" }, "🔥 Beste Serie: " + R.besteSerie + " richtig in Folge") : null,
       h("div", { class: "muted", style: "margin-top:6px" }, "⏱ Geübt: " + (m => m < 1 ? "knapp 1 Minute" : m + (m === 1 ? " Minute" : " Minuten"))(Math.round((Date.now() - R.t0) / 60000)))),
+    uebN ? h("div", { class: "card", style: "background:#FFF8E1" }, h("div", { style: "font-weight:800" }, "⏭ Übersprungen: " + uebN + " von " + aufgabenN + " Aufgaben"),
+      h("div", { class: "muted" }, genug ? "Übersprungene Aufgaben bringen keine Sterne." : "Für Schatztruhe und Bonus-Sterne musst Du mindestens zwei Drittel der Aufgaben beantworten. Beim nächsten Mal klappt's! 💪")) : null,
     mitTruhe ? truhe(mitSpiel) : (neueSticker.length ? stickerKarte(neueSticker, spielTier()) : null),
     mathe ? mRundenThemen(R) : null,
     mWackel.length ? h("div", { class: "card" }, h("h2", {}, "🎯 Diese Themen wackeln noch"),
@@ -1374,11 +1391,11 @@ function ausspracheTipp(f, alt) {
 
 /* ================== Stationen der Tagesrunde ================== */
 function station(R, s) {
-  zeige(kopf(R),
+  zeige(kopf(R), gNav(R),
     h("div", { class: "card", style: "text-align:center;padding:28px 16px" },
       h("div", { style: "font-size:64px;animation:pop .5s" }, s.ico),
       h("div", { class: "lbl muted", style: "font-weight:800" }, "Station " + s.nr + " von " + s.von),
-      h("h2", { style: "font-size:26px;margin:8px 0" }, s.titel),
+      h("h2", { style: "font-size:26px;margin:8px 0" }, mitEnglisch(s.titel)),
       h("div", { class: "bubble", style: "display:inline-block;margin-top:6px" }, "🦉 ", mitEnglisch(s.text))),
     h("button", { class: "btn gruen", id: "weiter", onclick: () => weiter(R) }, "Los geht's ➜"));
   document.getElementById("weiter").focus();
@@ -2458,7 +2475,7 @@ function matheRunde() {
       st.push({ art: "station", ico: "🔥", titel: AW.titel, text: AW.text });
       for (let i = 0; i < n.w; i++) st.push({ art: "m-aufgabe", skill: kopfIds[i % kopfIds.length] });
     }
-    fokus.forEach((id, k) => { const d = mDef(id); st.push({ art: "station", ico: d.ico, titel: d.kurz, text: "Jetzt üben wir: " + d.text + " Wenn etwas klemmt, gibt es kleine Lernschritte." });
+    fokus.forEach((id, k) => { const d = mDef(id); st.push({ art: "station", ico: d.ico, titel: d.kurzEn || d.kurz, text: "Jetzt üben wir: " + (d.textEn || d.text) + " Wenn etwas klemmt, gibt es kleine Lernschritte." });
       for (let i = 0; i < n.f[k]; i++) st.push({ art: "m-aufgabe", skill: id }); });
     if (n.m && mix.length) {
       st.push({ art: "station", ico: "🎲", titel: "Gemischt wie in der Arbeit", text: "Jetzt kommt alles durcheinander – so wie in der Klassenarbeit." });
@@ -2490,7 +2507,7 @@ function mWackelt(id) { const v = (mF(id).verlauf || []).slice(-6), sm = mSmiley
 function mGezieltListe() { return MF.filter(d => mAktiv(d.id) && mWackelt(d.id)).sort((a, b) => mPrio(b.id) - mPrio(a.id)); }
 function mGezieltPlan(liste) { // je Thema erst eine Stufe leichter, dann die eigene Stufe
   const n = liste.length === 1 ? 6 : liste.length === 2 ? 5 : 4;
-  return liste.flatMap((d, i) => [{ art: "station", nr: i + 1, von: liste.length, ico: d.ico, titel: d.kurz, text: "Erst etwas leichter, dann wieder Deine Stufe. Wenn etwas klemmt, tippe auf die Treppe." }]
+  return liste.flatMap((d, i) => [{ art: "station", nr: i + 1, von: liste.length, ico: d.ico, titel: d.kurzEn || d.kurz, text: "Erst etwas leichter, dann wieder Deine Stufe. Wenn etwas klemmt, tippe auf die Treppe." }]
     .concat(Array.from({ length: n }, (_, k) => ({ art: "m-aufgabe", skill: d.id, minus: k < 2 && mF(d.id).stufe > 1 ? 1 : 0 }))));
 }
 function mGezieltStart() {
@@ -2695,10 +2712,12 @@ function mAufgabe(R, s) {
     fertig = true; setze(bereich, );
     if (tippKnopf) tippKnopf.disabled = true;
     if (stufenKnopf) stufenKnopf.classList.add("hidden");
+    const schon = !!s.erledigt;
     mErgebnis(R, s, A, erg, hilfe);
-    const plus = erg === "ok" ? (hilfe ? 1 : 2) : erg === "fast" ? 1 : 0;
-    const text = erg === "ok" ? "✅ " + zufall(TX("lob")) + " +" + plus + " ⭐" + (r.text ? " " + r.text : "")
-      : erg === "fast" ? "🤏 " + r.text + " +1 ⭐" : (r.text ? "💡 " + r.text : zufall(TX("mut"))) + (mehr ? " " + zufall(TX("mut")) : "");
+    const plus = schon ? 0 : erg === "ok" ? (hilfe ? 1 : 2) : erg === "fast" ? 1 : 0;
+    const text = (erg === "ok" ? "✅ " + zufall(TX("lob")) + (plus ? " +" + plus + " ⭐" : "") + (r.text ? " " + r.text : "")
+      : erg === "fast" ? "🤏 " + r.text + (plus ? " +1 ⭐" : "") : (r.text ? "💡 " + r.text : zufall(TX("mut"))) + (mehr ? " " + zufall(TX("mut")) : ""))
+      + (schon ? " (Diese Aufgabe hattest Du schon – sie zählt nur einmal.)" : "");
     const mitSchritten = erg !== "ok" && A.schritte && !R.probe;
     setze(fb, h("div", { class: "feedback " + (erg === "ok" ? "ok" : erg === "fast" || r.knapp ? "fast" : "no") }, text,
       A.teile.length === 1 && erg !== "ok" ? h("div", { style: "margin-top:4px" }, "Du: " + mAntwortText(T, e)) : null,
@@ -2708,7 +2727,7 @@ function mAufgabe(R, s) {
       weiterKnopf(R));
     document.getElementById("weiter").focus();
   }
-  zeige(kopf(R),
+  zeige(kopf(R), gNav(R),
     h("div", { class: "card prompt" }, h("div", { class: "lbl" }, def.ico + " " + A.lbl + (R.probe ? "" : " · Stufe " + stufe)),
       h("div", { class: "wort mfrage", style: A.frage.length > 48 ? "font-size:19px" : A.frage.length > 28 ? "font-size:23px" : "" }, A.frage), A.vorlage ? mBild(A.vorlage) : null),
     erledigt, bereich, tippBox,
@@ -2718,7 +2737,7 @@ function mAufgabe(R, s) {
 // „So geht's“: beim ersten Mal auf einer Stufe ein vorgerechnetes Beispiel (Lösungsbeispiel), dann selbst rechnen
 function mBeispiel(R, s, stufe) {
   const def = mDef(s.skill), st = def.stufen[stufe - 1], B = MA.aufgabe(s.skill, stufe);
-  zeige(kopf(R),
+  zeige(kopf(R), gNav(R),
     h("div", { class: "card" },
       h("div", { class: "muted", style: "font-weight:800" }, "📖 So geht's · " + def.kurz + " · Stufe " + stufe + ": " + st.name),
       h("div", { class: "coach", style: "margin:10px 0" }, h("div", { class: "owl", style: "font-size:44px" }, "🦉"), h("div", { class: "bubble" }, st.merke)),
@@ -2761,7 +2780,7 @@ function mLernschritte(R, s, A, vorher) {
       h("div", { class: "mweg" }, A.weg.map(z => h("div", {}, z))), kommtNochmal ? h("div", { style: "margin-top:6px" }, "Gleich kommt eine ähnliche Aufgabe – dann probierst Du es allein. 💪") : null), weiterKnopf(R));
     document.getElementById("weiter").focus();
   }
-  zeige(kopf(R),
+  zeige(kopf(R), gNav(R),
     h("div", { class: "card prompt" }, h("div", { class: "lbl" }, "🪜 Schritt für Schritt"), h("div", { class: "wort mfrage", style: A.frage.length > 28 ? "font-size:23px" : "" }, A.frage),
       h("div", { class: "muted", style: "margin-top:6px" }, L.intro), bild),
     erledigt, bereich);
@@ -2769,6 +2788,9 @@ function mLernschritte(R, s, A, vorher) {
 }
 // Antwort verbuchen: Sterne, Serie, Verlauf, Stufe hoch oder runter
 function mErgebnis(R, s, A, erg, hilfe) {
+  if (s.erledigt) return; // schon gewertet (zurückgeblättert): nichts zählt doppelt
+  s.erledigt = true;
+  if (s.uebersprungen) { s.uebersprungen = false; R.uebersprungen = Math.max(0, (R.uebersprungen || 0) - 1); } // doch noch beantwortet
   const M = mS(), F = mF(A.skill), def = mDef(A.skill), ok = erg === "ok";
   R.gesamt++; heuteZaehlen(); F.zuletzt = heute();
   if (!s.wieder) { R.ersteGesamt = (R.ersteGesamt || 0) + 1; if (ok && !hilfe) R.ersteRichtig = (R.ersteRichtig || 0) + 1; }
@@ -2794,6 +2816,7 @@ function mErgebnis(R, s, A, erg, hilfe) {
   speichern(); badgesPruefen();
 }
 function mNochmal(R, s) { // eine ähnliche Aufgabe (neue Zahlen) kommt drei Schritte später noch einmal – höchstens zweimal je Thema und Runde
+  if ((mDef(s.skill) || {}).ohneNochmal) return false; // lange Lese- und Höraufgaben nicht noch einmal (Wunsch vom 28. November 2026)
   R.nochmalZahl = R.nochmalZahl || {}; const n = R.nochmalZahl[s.skill] || 0;
   if (n >= 2) return false;
   R.nochmalZahl[s.skill] = n + 1;

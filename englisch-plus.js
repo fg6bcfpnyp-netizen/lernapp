@@ -77,7 +77,11 @@ function pruefe(T, e) {
 }
 
 /* ---------- Bausteine (wie in mathe.js) ---------- */
-function einsetzen(frage, wert) { return frage && frage.includes("■") ? frage.replace("■", wert) : wert; }
+function einsetzen(frage, wert) { // Lösungstext: Lücke füllen; sonst Frage und Antwort zusammen zeigen („Lucy lives in London. → wrong“)
+  if (!frage) return wert;
+  if (frage.includes("■")) return frage.replace("■", wert);
+  return /:$/.test(frage) ? frage + " " + wert : frage + " → " + wert;
+}
 function tText(frage, loesung, x) {
   const acc = [].concat(loesung);
   return Object.assign({ frage, eingabe: { typ: "text" }, loesung: acc, loesungText: einsetzen(frage, acc[0]) }, x || {});
@@ -465,11 +469,11 @@ const LESE_FW = [["Where is Lucy's family from?", [["london"]], "They're from Lo
   ["When do the grandparents come to Brighton?", [["sunday"]], "On Sundays.", "come to Brighton on Sundays"]];
 function genLesen(st) {
   const vorlage = { art: "lesetext", titel: "📖 Lucy's new home", absaetze: LESETEXT };
-  if (st === 1) return aufg({ frage: "Read the text. Right or wrong?", vorlage, teile: nimm(LESE_RW, 4).map(([s, r]) => tFest(s, ["right", "wrong"], r ? 0 : 1)),
+  if (st === 1) return aufg({ frage: "Read the text. Right or wrong?", vorlage, teile: nimm(LESE_RW, 2).map(([s, r]) => tFest(s, ["right", "wrong"], r ? 0 : 1)),
     weg: ["Lies im Text nach – die Antwort steht immer drin."], tipp: "Lies den Satz und such die passende Stelle im Text." });
-  if (st === 2) return aufg({ frage: "Read the text. Write short answers.", vorlage, teile: nimm(LESE_KA, 3).map(([f, p, ja]) => tText(f, [kurzantwort(p, ja)].concat(kurzantwortAlt(p, ja)))),
+  if (st === 2) return aufg({ frage: "Read the text. Write short answers.", vorlage, teile: nimm(LESE_KA, 2).map(([f, p, ja]) => tText(f, [kurzantwort(p, ja)].concat(kurzantwortAlt(p, ja)))),
     weg: ["Kurzantworten: Yes, it is. / No, she isn't. / No, they aren't."], tipp: "Kurzantwort: Yes/No + Pronomen + be. Bei Yes keine Kurzform." });
-  return aufg({ frage: "Read the text. Answer the questions.", vorlage, teile: nimm(LESE_FW, 3).map(([f, k, a]) => tText(f, a, { schluessel: k })),
+  return aufg({ frage: "Read the text. Answer the questions.", vorlage, teile: nimm(LESE_FW, 2).map(([f, k, a]) => tText(f, a, { schluessel: k })),
     weg: ["Ein Wort aus dem Text reicht, ein ganzer Satz ist noch besser."], tipp: "Such die Antwort im Text: Wo? Wie alt? Wie heißt …?" });
 }
 
@@ -504,63 +508,63 @@ function genHoeren(st) {
 
 /* ---------- Die Themen (= Zeilen des SEB) ---------- */
 const FERTIGKEITEN = [
-  { id: "gegenteile", ico: "↔️", kurz: "Gegenteile und „!“-Hinweise", text: "Vocabulary Unit 1: Gegenteile (opposites) und die roten Hinweise mit „!“.", hilfe: "Buch S. 231 bis 237", aehnlich: "Lernheft LE 1 und 2", testStufe: 2, gen: genGegenteile,
+  { id: "gegenteile", kurzEn: "Gegenteile und „!“-Hinweise", textEn: "[[Vocabulary Unit 1]]: Gegenteile, auf Englisch [[opposites]], und die roten Hinweise mit Ausrufezeichen.", ico: "↔️", kurz: "Gegenteile und „!“-Hinweise", text: "Vocabulary Unit 1: Gegenteile (opposites) und die roten Hinweise mit „!“.", hilfe: "Buch S. 231 bis 237", aehnlich: "Lernheft LE 1 und 2", testStufe: 2, gen: genGegenteile,
     stufen: [{ name: "Gegenteil auswählen", merke: "Gegenteile: young ◄► old · in front of ◄► behind · question ◄► answer · upstairs ◄► downstairs · big ◄► small." },
       { name: "Gegenteil schreiben", merke: "Schreib das Gegenteil auf Englisch – achte auf die Schreibweise." },
       { name: "Die roten „!“-Hinweise", merke: "clothes ist Plural · Handy = phone · in the photo = auf dem Foto · stumm: hour, know, write · Betonung: COUsin, COMpliment, TOIlet." }] },
-  { id: "pronomen", ico: "🙋", kurz: "Personalpronomen", text: "Pronouns: Lily → she, my parents → they.", hilfe: "Buch S. 192 (2.1)", aehnlich: "Lernheft LE 3", testStufe: 2, gen: genPronomen,
+  { id: "pronomen", kurzEn: "Personalpronomen", textEn: "[[Pronouns]]: [[Lily]] wird zu [[she]], [[my parents]] wird zu [[they]].", ico: "🙋", kurz: "Personalpronomen", text: "Pronouns: Lily → she, my parents → they.", hilfe: "Buch S. 192 (2.1)", aehnlich: "Lernheft LE 3", testStufe: 2, gen: genPronomen,
     stufen: [{ name: "Pronomen auswählen", merke: "I · you · he (er) · she (sie) · it (es, für Dinge) · we · you (ihr) · they (sie, mehrere)." },
       { name: "Pronomen schreiben", merke: "Lily → she · Mr Brown → he · the pencil → it · Max and I → we · my parents → they." },
       { name: "Pronomen im Satz", merke: "Im zweiten Satz steht statt des Namens das Pronomen: Lily is my friend. She is eleven." }] },
-  { id: "be", ico: "🟦", kurz: "be: positiv und negativ", text: "Pronouns and the verb be – positive and negative sentences (short form and long form).", hilfe: "Buch S. 190 (1.1)", aehnlich: "Lernheft LE 3", testStufe: 3, gen: genBe,
+  { id: "be", kurzEn: "[[be]]: positiv und negativ", textEn: "[[Pronouns and the verb be]] – positive und negative Sätze, in Kurzform und Langform.", ico: "🟦", kurz: "be: positiv und negativ", text: "Pronouns and the verb be – positive and negative sentences (short form and long form).", hilfe: "Buch S. 190 (1.1)", aehnlich: "Lernheft LE 3", testStufe: 3, gen: genBe,
     stufen: [{ name: "am, is oder are? (auswählen)", merke: "I am · he/she/it is · we/you/they are. Merksatz: „I am, you are, he is, she is, it is – we are, you are, they are!“" },
       { name: "am, is oder are? (schreiben)", merke: "Erst das Pronomen finden (my sister → she), dann die Form: she → is." },
       { name: "Verneinung auswählen", merke: "is not = isn't · are not = aren't · I am not = I'm not." },
       { name: "Lang- und Kurzform", merke: "Langform: She is not here. Kurzform: She isn't here. (auch: She's not here.)" },
       { name: "Kurzform ↔ Langform", merke: "Der Apostroph ersetzt den fehlenden Buchstaben: I am → I'm (a fehlt), is not → isn't (o fehlt)." }] },
-  { id: "fragen", ico: "❓", kurz: "Fragen mit be", text: "Questions with be (yes or no questions).", hilfe: "Buch S. 190 (1.2)", aehnlich: "Lernheft LE 4", testStufe: 2, gen: genFragen,
+  { id: "fragen", kurzEn: "Fragen mit [[be]]", textEn: "[[Questions with be]] – Fragen, auf die man mit [[yes]] oder [[no]] antwortet.", ico: "❓", kurz: "Fragen mit be", text: "Questions with be (yes or no questions).", hilfe: "Buch S. 190 (1.2)", aehnlich: "Lernheft LE 4", testStufe: 2, gen: genFragen,
     stufen: [{ name: "Richtige Frage auswählen", merke: "Bei der Frage kommt be nach vorn: Your family is big. → Is your family big?" },
       { name: "Wörter ordnen", merke: "Erst am/is/are, dann das Subjekt, dann der Rest – und ein Fragezeichen." },
       { name: "Frage schreiben", merke: "Ben is from Manchester. → Is Ben from Manchester?" }] },
-  { id: "kurzantworten", ico: "💬", kurz: "Short answers", text: "Short answers: Yes, I am. / No, I'm not.", hilfe: "Buch S. 190 (1.3)", aehnlich: "Lernheft LE 4", testStufe: 2, gen: genKurz,
+  { id: "kurzantworten", kurzEn: "[[Short answers]]", textEn: "[[Short answers]]: [[Yes, I am.]] oder [[No, I'm not.]]", ico: "💬", kurz: "Short answers", text: "Short answers: Yes, I am. / No, I'm not.", hilfe: "Buch S. 190 (1.3)", aehnlich: "Lernheft LE 4", testStufe: 2, gen: genKurz,
     stufen: [{ name: "Kurzantwort auswählen", merke: "Are you …? – Yes, I am. / No, I'm not. · Is she …? – Yes, she is. / No, she isn't. Bei Yes keine Kurzform!" },
       { name: "Kurzantwort schreiben", merke: "Die Person dreht sich um: you → I. Nur „Yes“ oder „No“ wäre unhöflich." }] },
-  { id: "fragewoerter", ico: "🔎", kurz: "Fragewörter", text: "Questions with question words: who, what, where, how old, why.", hilfe: "Buch S. 190 (1.2)", aehnlich: "Lernheft LE 4", testStufe: 2, gen: genFragewoerter,
+  { id: "fragewoerter", kurzEn: "Fragewörter", textEn: "Fragen mit Fragewörtern: [[who]], [[what]], [[where]], [[how old]] und [[why]].", ico: "🔎", kurz: "Fragewörter", text: "Questions with question words: who, what, where, how old, why.", hilfe: "Buch S. 190 (1.2)", aehnlich: "Lernheft LE 4", testStufe: 2, gen: genFragewoerter,
     stufen: [{ name: "Fragewort auswählen", merke: "who = wer · what = was · where = wo · how old = wie alt · why = warum." },
       { name: "Fragewort schreiben", merke: "Schau auf die Antwort: Ort → Where, Person → Who, Alter → How old." },
       { name: "Passende Frage zur Antwort", merke: "Her name is Luna. → What's her name? · I'm eleven. → How old are you?" }] },
-  { id: "aan", ico: "🅰️", kurz: "a oder an?", text: "A or an? (the indefinite article)", hilfe: "Buch S. 194 (5)", aehnlich: "Lernheft LE 5", testStufe: 2, gen: genAan,
+  { id: "aan", kurzEn: "[[a]] oder [[an]]?", textEn: "Der unbestimmte Artikel: [[a]] oder [[an]]?", ico: "🅰️", kurz: "a oder an?", text: "A or an? (the indefinite article)", hilfe: "Buch S. 194 (5)", aehnlich: "Lernheft LE 5", testStufe: 2, gen: genAan,
     stufen: [{ name: "a oder an auswählen", merke: "an vor einem Vokal-Laut: an aunt, an umbrella. a vor einem Konsonanten-Laut: a boy. Hör hin: a uniform, an hour!" },
       { name: "Mit Adjektiv", merke: "Das erste Wort entscheidet: a house – an old house · an orange bag – a blue bag." },
       { name: "Im Satz", merke: "I need an umbrella today. · We meet in an hour. · A dog isn't a cat." }] },
-  { id: "possessiv", ico: "👜", kurz: "my, your, his, her …", text: "Possessive determiners: my, your, his, her, its, our, their.", hilfe: "Buch S. 192 (2.2)", aehnlich: "Lernheft LE 5", testStufe: 3, gen: genPossessiv,
+  { id: "possessiv", kurzEn: "[[my, your, his, her]] …", textEn: "Besitzanzeigende Begleiter: [[my, your, his, her, its, our, their]].", ico: "👜", kurz: "my, your, his, her …", text: "Possessive determiners: my, your, his, her, its, our, their.", hilfe: "Buch S. 192 (2.2)", aehnlich: "Lernheft LE 5", testStufe: 3, gen: genPossessiv,
     stufen: [{ name: "Zuordnen", merke: "I → my · you → your · he → his · she → her · it → its · we → our · they → their." },
       { name: "Im Satz auswählen", merke: "Ben has a cat. His cat … (Ben = he → his) · Emily has a dog. Her dog … (she → her)." },
       { name: "Im Satz schreiben", merke: "Erst: Wem gehört es? Dann den passenden Begleiter schreiben." },
       { name: "its/it's · your/you're · their/they're", merke: "Mit Apostroph nur, wenn man „it is“, „you are“ oder „they are“ einsetzen kann." }] },
-  { id: "havehas", ico: "🏡", kurz: "have / has", text: "Have / has: I have a small room. Jake has a big room.", hilfe: "SEB-Beispiel", aehnlich: "Lernheft LE 6", testStufe: 2, gen: genHave,
+  { id: "havehas", kurzEn: "[[have]] oder [[has]]", textEn: "[[have]] und [[has]]: [[I have a small room. Jake has a big room.]]", ico: "🏡", kurz: "have / has", text: "Have / has: I have a small room. Jake has a big room.", hilfe: "SEB-Beispiel", aehnlich: "Lernheft LE 6", testStufe: 2, gen: genHave,
     stufen: [{ name: "have oder has auswählen", merke: "I, you, we, they → have · he, she, it → has. „He, she, it – das s muss mit!“" },
       { name: "have oder has schreiben", merke: "My sister → she → has · My parents → they → have." },
       { name: "Zwei Lücken", merke: "I have a cat and my sister has a dog." }] },
-  { id: "adjektive", ico: "🎨", kurz: "Adjektive", text: "Adjectives: I live in a nice street. The garden has an old tree.", hilfe: "SEB-Beispiel", aehnlich: "Lernheft LE 6", testStufe: 2, gen: genAdjektive,
+  { id: "adjektive", kurzEn: "Adjektive", textEn: "Adjektive: [[I live in a nice street. The garden has an old tree.]]", ico: "🎨", kurz: "Adjektive", text: "Adjectives: I live in a nice street. The garden has an old tree.", hilfe: "SEB-Beispiel", aehnlich: "Lernheft LE 6", testStufe: 2, gen: genAdjektive,
     stufen: [{ name: "Wo steht das Adjektiv?", merke: "Das Adjektiv steht vor dem Nomen: a nice street – oder nach be: The street is nice." },
       { name: "Kein -s beim Adjektiv", merke: "two big rooms – nicht: two bigs rooms." },
       { name: "Satz ordnen", merke: "Subjekt – Verb – Rest: We live in a nice street." }] },
-  { id: "there", ico: "📦", kurz: "there is / there are", text: "Say where things are (there is / there are with prepositions).", hilfe: "Buch S. 234 bis 236", aehnlich: "Lernheft LE 6", testStufe: 3, gen: genThere,
+  { id: "there", kurzEn: "[[there is]] und [[there are]]", textEn: "Sagen, wo Dinge sind: [[there is]] und [[there are]] mit Präpositionen.", ico: "📦", kurz: "there is / there are", text: "Say where things are (there is / there are with prepositions).", hilfe: "Buch S. 234 bis 236", aehnlich: "Lernheft LE 6", testStufe: 3, gen: genThere,
     stufen: [{ name: "There's oder There are", merke: "There's (There is) + eins: There's a sandwich on the shelf. There are + mehrere: There are books behind the bed." },
       { name: "Frage und Verneinung", merke: "Is there a …? · Are there any …? · There isn't a … · There aren't any …" },
       { name: "Präpositionen", merke: "in · on (auf) · under (unter) · next to (neben) · behind (hinter) · in front of (vor)." },
       { name: "Satz schreiben", merke: "(Es gibt) a cat (unter) the table. → There's a cat under the table." }] },
-  { id: "schreiben", ico: "✍️", kurz: "Schreiben: groß, Punkt, Apostroph", text: "I can write a text about my family. I use capital letters, full stops and apostrophes.", hilfe: "Buch S. 30 und 31", aehnlich: "Lernheft LE 9", testStufe: 2, gen: genSchreiben,
+  { id: "schreiben", kurzEn: "Schreiben: groß, Punkt, Apostroph", textEn: "Einen Text über Deine Familie schreiben – mit Großbuchstaben, Punkten und Apostrophen.", ico: "✍️", kurz: "Schreiben: groß, Punkt, Apostroph", text: "I can write a text about my family. I use capital letters, full stops and apostrophes.", hilfe: "Buch S. 30 und 31", aehnlich: "Lernheft LE 9", testStufe: 2, gen: genSchreiben,
     stufen: [{ name: "Richtigen Satz finden", merke: "Groß: Satzanfang, I, Namen, Länder, Städte, Schulen, Straßen, Wochentage, English. Punkt am Ende." },
       { name: "Word snakes", merke: "Finde die Wörter in der Schlange. Setze Apostroph und Punkt: We're friends." },
       { name: "Richtig abschreiben", merke: "my mum is from ireland → My mum is from Ireland." },
       { name: "Ordnen und schreiben", merke: "Erst die Reihenfolge (S – V – O), dann groß, Punkt und Apostroph." }] },
-  { id: "lesen", ico: "📖", kurz: "Reading", text: "Understand a text (reading).", hilfe: "wie Klassenarbeit A", aehnlich: "Lernheft LE 7", testStufe: 2, gen: genLesen,
+  { id: "lesen", kurzEn: "[[Reading]]", textEn: "Einen englischen Text lesen und verstehen.", ohneNochmal: true, ico: "📖", kurz: "Reading", text: "Understand a text (reading).", hilfe: "wie Klassenarbeit A", aehnlich: "Lernheft LE 7", testStufe: 2, gen: genLesen,
     stufen: [{ name: "Right or wrong", merke: "Lies den Satz und such die passende Stelle im Text. Die Antwort steht immer im Text." },
       { name: "Short answers zum Text", merke: "Is Ruby quiet? – No, she isn't." },
       { name: "Fragen zum Text", merke: "Ein Wort aus dem Text reicht, ein ganzer Satz ist noch besser." }] },
-  { id: "hoeren", ico: "🎧", kurz: "Listening", text: "Understand a text (listening).", hilfe: "Hör-Datei im Lernheft", aehnlich: "Lernheft LE 8", testStufe: 1, gen: genHoeren,
+  { id: "hoeren", kurzEn: "[[Listening]]", textEn: "Einen englischen Hörtext verstehen.", ohneNochmal: true, ico: "🎧", kurz: "Listening", text: "Understand a text (listening).", hilfe: "Hör-Datei im Lernheft", aehnlich: "Lernheft LE 8", testStufe: 1, gen: genHoeren,
     stufen: [{ name: "Part 1: ankreuzen", merke: "Lies zuerst die Aufgaben. Dann hör zu und kreuze an." },
       { name: "Part 1: right or wrong", merke: "Hör genau auf kleine Wörter: small/big, upstairs/downstairs, dog/cat." },
       { name: "Part 1: Lücken", merke: "Zahlen als Wort schreiben: eleven, nicht 11." },
@@ -577,7 +581,7 @@ function aufgabe(id, stufe) {
 function sekunden(id, stufe) {
   const S = { gegenteile: [8, 15, 10], pronomen: [7, 12, 18], be: [8, 12, 10, 45, 15], fragen: [12, 30, 30], kurzantworten: [10, 20], fragewoerter: [8, 12, 12],
     aan: [6, 10, 14], possessiv: [8, 12, 18, 10], havehas: [7, 12, 22], adjektive: [12, 12, 30], there: [10, 12, 10, 40], schreiben: [15, 35, 35, 45],
-    lesen: [75, 80, 95], hoeren: [100, 90, 90, 90, 95] }[id] || [20];
+    lesen: [40, 45, 50], hoeren: [100, 90, 90, 90, 95] }[id] || [20];
   return S[Math.max(0, Math.min(S.length - 1, (stufe || 1) - 1))];
 }
 const TEXTE = {
